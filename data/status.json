@@ -43,13 +43,6 @@
     "note": "Cobertura parcial: primeros productos de cada categoría.",
     "error": "RadioShack sin productos ()"
   },
-  "tropigas": {
-    "ok": false,
-    "updated": "2026-11-05T20:19:56.554Z",
-    "count": 331,
-    "note": "Cobertura parcial: primeros productos de cada categoría.",
-    "error": "Tropigas sin productos ()"
-  },
   "acosa": {
     "ok": true,
     "manual": true,
