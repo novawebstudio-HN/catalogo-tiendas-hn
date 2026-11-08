@@ -9,8 +9,8 @@
     "ok": false,
     "updated": "2026-11-06T19:33:38.879Z",
     "count": 10,
-    "note": "Cobertura parcial: primeros productos de cada categoría.",
-    "error": "La Curacao sin productos ()"
+    "note": "",
+    "error": "La Curacao: sitemap HTTP 406"
   },
   "elektra": {
     "ok": true,
@@ -40,8 +40,8 @@
     "ok": false,
     "updated": "2026-11-05T20:17:10.454Z",
     "count": 243,
-    "note": "Cobertura parcial: primeros productos de cada categoría.",
-    "error": "RadioShack sin productos ()"
+    "note": "",
+    "error": "RadioShack: sitemap HTTP 406"
   },
   "acosa": {
     "ok": true,
