@@ -135,7 +135,7 @@ export function parseUnicomerProduct(html, url, site) {
 
 export function makeUnicomerSitemap({ id, site, sitemap, label, perRun = Number(process.env.UNICOMER_PER_RUN || 300), refresh = Number(process.env.UNICOMER_REFRESH || 120) }) {
   return async function scrape({ fetch, prev = [], sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
-    const res = await fetch(sitemap, { headers: { Accept: 'application/xml,text/xml' } });
+    const res = await fetch(sitemap, { headers: { Accept: '*/*' } });
     if (!res.ok) throw new Error(`${label}: sitemap HTTP ${res.status}`);
     const xml = await res.text();
     const entries = [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => ({ url: decode(m[1]).trim(), mod: m[2] || '' }));
@@ -155,7 +155,7 @@ export function makeUnicomerSitemap({ id, site, sitemap, label, perRun = Number(
     for (const e of todo) {
       if (Date.now() > deadline) break;
       try {
-        const r = await fetch(e.url, { headers: { Accept: 'text/html,application/xhtml+xml' } });
+        const r = await fetch(e.url, { headers: { Accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } });
         if (r.status === 404) { out.delete(e.url); continue; }
         if (!r.ok) { fails++; if (fails > 25) break; await sleep(5000); continue; }
         const p = parseUnicomerProduct(await r.text(), e.url, site);

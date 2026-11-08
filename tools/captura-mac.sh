@@ -1,5 +1,5 @@
 #!/bin/bash
-# Captura Acosa desde la Mac y sube el resultado a GitHub (la página se actualiza sola después).
+# Captura Acosa, La Curacao y RadioShack desde la Mac y sube el resultado a GitHub (la página se actualiza sola después).
 # La corre a diario el agente que instala tools/instalar-mac.sh; también se puede correr a mano:
 #   bash ~/vitrina-hn/tools/captura-mac.sh
 # El agente la llama con --auto (cada 3 horas y al encender/iniciar sesión): en ese modo se salta si ya hubo una
@@ -22,10 +22,13 @@ avisar() { osascript -e "display notification \"$1\" with title \"Vitrina HN\"" 
 echo "== $(date '+%Y-%m-%d %H:%M') =="
 git pull --rebase --autostash --quiet origin main || { avisar "No se pudo actualizar la copia del proyecto (git pull)."; exit 1; }
 
+# Acosa con Chrome (pide su propio sitio abierto); La Curacao y RadioShack sin navegador (solo rechazan servidores).
 node src/capture-browser.mjs ${args[@]+"${args[@]}"}
-estado=$?
+e1=$?
+node src/capture-node.mjs
+e2=$?
 resumen=$(tr '\n' ' ' < /tmp/vitrina-captura-resumen.txt 2>/dev/null)
-if [ $estado -ne 0 ]; then avisar "La captura falló: $resumen"; exit 1; fi
+if [ $e1 -ne 0 ] && [ $e2 -ne 0 ]; then avisar "La captura falló: $resumen"; exit 1; fi
 
 git add data/manual/*.json
 if git diff --cached --quiet; then listo; avisar "Captura sin cambios: $resumen"; exit 0; fi

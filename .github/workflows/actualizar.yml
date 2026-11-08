@@ -81,7 +81,7 @@ jobs:
       # Si una tienda falló, la corrida termina en rojo (después de publicar lo que sí se pudo) y GitHub te avisa por correo.
       - name: Revisar que todas las tiendas respondieron
         run: |
-          node -e 'const s=require("./data/status.json");const bad=Object.entries(s).filter(([,v])=>!v.ok);if(bad.length){for(const[k,v]of bad)console.log(`::error title=${k} no se actualizó::${v.error||"sin detalle"} (desde ${v.updated||"?"})`);process.exit(1)}console.log("Todas las tiendas OK")'
+          node -e 'const s=require("./data/status.json");const bad=Object.entries(s).filter(([,v])=>!v.ok||(v.manual&&Date.now()-new Date(v.updated)>2*864e5)).map(([k,v])=>[k,v.ok?{...v,error:"la captura desde la Mac tiene más de 2 días"}:v]);if(bad.length){for(const[k,v]of bad)console.log(`::error title=${k} no se actualizó::${v.error||"sin detalle"} (desde ${v.updated||"?"})`);process.exit(1)}console.log("Todas las tiendas OK")'
       - name: Preparar la página (GitHub Pages de este repo, mientras no exista el repo público)
         if: steps.pub.outputs.viejo == '1'
         uses: actions/upload-pages-artifact@v3
