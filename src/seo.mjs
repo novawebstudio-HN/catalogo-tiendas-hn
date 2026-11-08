@@ -276,5 +276,7 @@ await writeFile('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 ${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.pri}</priority></url>`).join('\n')}
 </urlset>
 `);
-await writeFile('site/robots.txt', `User-agent: *\nAllow: /\nDisallow: /captura/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// Buscadores sí; rastreadores que copian sitios para entrenar IA o para revender datos, no.
+const NO_BOTS = ['GPTBot', 'ChatGPT-User', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Bytespider', 'PerplexityBot', 'Amazonbot', 'Applebot-Extended', 'meta-externalagent', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'cohere-ai', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'PetalBot'];
+await writeFile('site/robots.txt', `User-agent: *\nAllow: /\nDisallow: /captura/\n\n${NO_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join('\n')}\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`SEO: ${cats.length} categorías, ${brandPages.length} marcas, ${models.length} modelos, ${n} productos; sitemap con ${urls.length} URLs (${SITE}).`);

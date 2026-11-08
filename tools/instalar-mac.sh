@@ -1,7 +1,7 @@
 #!/bin/bash
 # Instala en la Mac la captura diaria de Jetstereo y Acosa para Vitrina HN.
 # Se corre una sola vez en Terminal:
-#   bash <(curl -fsSL https://raw.githubusercontent.com/novawebstudio-HN/catalogo-tiendas-hn/main/tools/instalar-mac.sh)
+#   bash ~/vitrina-hn/tools/instalar-mac.sh   (repo privado: en una Mac nueva, antes gh auth login y gh repo clone novawebstudio-HN/catalogo-tiendas-hn ~/vitrina-hn)
 # Para quitarla:  launchctl bootout gui/$(id -u)/com.vitrinahn.captura
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"

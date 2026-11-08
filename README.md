@@ -57,7 +57,7 @@ Dos formas de hacer la captura (las dos usan el mismo código que `src/stores/je
 3. Súbelo con doble clic en `tools/subir-captura.command` (toma `jetstereo.json`/`acosa.json` de Descargas, los revisa, los copia a `data/manual/` y hace push). También sirve subirlo a mano en GitHub (*Add file → Upload files*).
 
 **B. Automático desde la Mac (todos los días, Jetstereo y Acosa)**
-1. En Terminal, una sola vez: `bash <(curl -fsSL https://raw.githubusercontent.com/novawebstudio-HN/catalogo-tiendas-hn/main/tools/instalar-mac.sh)`
+1. En Terminal, una sola vez: `bash ~/vitrina-hn/tools/instalar-mac.sh` (el repo es privado: en una Mac nueva primero `gh auth login` y `gh repo clone novawebstudio-HN/catalogo-tiendas-hn ~/vitrina-hn`)
 2. El instalador clona el repo en `~/vitrina-hn`, conecta GitHub (`gh auth login`), instala Playwright y programa `tools/captura-mac.sh --auto` con launchd a las 9:15 a. m., a las 7:40 p. m. y al encender la Mac (en modo `--auto` se salta si hubo una captura buena en las últimas 6 h). A mano: `bash ~/vitrina-hn/tools/captura-mac.sh`.
 3. Cada corrida abre Google Chrome con un perfil propio (`~/.vitrina-hn-chrome`), visita la tienda, lee el catálogo, guarda `data/manual/*.json` y hace push. Avisa con una notificación de macOS. Registro: `~/Library/Logs/vitrina-captura.log`.
 4. Para quitarla: `launchctl bootout gui/$(id -u)/com.vitrinahn.captura`.
@@ -77,7 +77,7 @@ npx serve site                   # abrir la página
 
 ## Publicar la página
 
-La página se publica sola en GitHub Pages en cada corrida del workflow (diaria, o al cambiar el código). Requisito único: en *Settings → Pages*, la fuente debe ser **GitHub Actions**.
+La página se publica sola en cada corrida del workflow (diaria, o al cambiar el código). Este repo es **privado** (código, scrapers e historial completo). El workflow copia solo la carpeta `site/` (lo mismo que el navegador descarga) al repo **público** `novawebstudio-HN/vitrinahn-web`, que es el que GitHub Pages publica en vitrinahn.shop. La copia se sube con la llave `DEPLOY_KEY` (secreto de Actions de este repo; su parte pública es una deploy key con escritura en `vitrinahn-web`). Si el secreto no existe, publica con GitHub Pages de este repo como antes.
 
 ## Agregar o cambiar categorías
 

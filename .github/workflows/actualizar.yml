@@ -61,13 +61,34 @@ jobs:
         env:
           SITE_URL: https://vitrinahn.shop
         run: node src/seo.mjs
-      - name: Preparar la página
+      - name: Estado de las tiendas (solo fechas, para el recordatorio de capturas)
+        run: node -e 'const s=require("./data/status.json");const o={};for(const[k,v]of Object.entries(s))o[k]={ok:v.ok,actualizado:v.updated,productos:v.count};require("fs").writeFileSync("site/estado.json",JSON.stringify(o))'
+      # La página se publica en un repo público aparte (novawebstudio-HN/vitrinahn-web) que solo tiene lo que el
+      # navegador ya descarga. Este repo (código, scrapers, historial completo) puede quedar privado.
+      - name: Publicar en el repo público de la página
+        id: pub
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then echo "sin DEPLOY_KEY: se publica con GitHub Pages de este repo"; echo "viejo=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          mkdir -p ~/.ssh && printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          rm -rf /tmp/web && cp -r site /tmp/web && cd /tmp/web
+          echo vitrinahn.shop > CNAME && touch .nojekyll
+          git init -q -b main && git add -A
+          git -c user.name=vitrina-bot -c user.email=vitrina-bot@users.noreply.github.com commit -qm "Página publicada $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push -qf git@github.com:novawebstudio-HN/vitrinahn-web.git main
+      - name: Preparar la página (GitHub Pages de este repo, mientras no exista el repo público)
+        if: steps.pub.outputs.viejo == '1'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+    outputs:
+      viejo: ${{ steps.pub.outputs.viejo }}
 
   publicar:
     needs: actualizar
+    if: needs.actualizar.outputs.viejo == '1'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
