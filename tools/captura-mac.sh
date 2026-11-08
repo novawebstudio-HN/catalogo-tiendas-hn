@@ -1,5 +1,5 @@
 #!/bin/bash
-# Captura Jetstereo y Acosa desde la Mac y sube el resultado a GitHub (la página se actualiza sola después).
+# Captura Acosa desde la Mac y sube el resultado a GitHub (la página se actualiza sola después).
 # La corre a diario el agente que instala tools/instalar-mac.sh; también se puede correr a mano:
 #   bash ~/vitrina-hn/tools/captura-mac.sh
 # El agente la llama con --auto (9:15 a. m., 7:40 p. m. y al encender/iniciar sesión): en ese modo se salta

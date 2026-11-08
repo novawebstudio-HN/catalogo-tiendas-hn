@@ -1,15 +1,14 @@
-// Captura desde la Mac de Jetstereo y Acosa, las tiendas que rechazan consultas desde la nube.
+// Captura desde la Mac de Acosa, la tienda que rechaza consultas desde la nube.
 // Hace lo mismo que el botón del navegador: abre Google Chrome, entra al sitio de la tienda y lee su catálogo
 // desde ahí, a ritmo pausado. Es automatización visible (Chrome la anuncia como tal) y no intenta pasar
 // verificaciones: si la tienda muestra un reto o bloquea, se detiene y lo informa.
-// Uso: node src/capture-browser.mjs [jetstereo] [acosa]   (sin argumentos = ambas)
+// Uso: node src/capture-browser.mjs [acosa]   (sin argumentos = todas)
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const TARGETS = {
-  jetstereo: { file: 'src/stores/jetstereo.mjs', fn: 'scrapeJetstereo', url: 'https://www.jetstereo.com/', cred: 'omit' },
   acosa: { file: 'src/stores/acosa.mjs', fn: 'scrapeAcosa', url: 'https://acosa.com.hn/', cred: 'same-origin' },
 };
 const CHALLENGE = /just a moment|un momento|verif(y|ica)|captcha|attention required|access denied|bxverify/i;

@@ -72,7 +72,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 </head><body>
 <header class="top"><div class="wrap bar"><a class="logo" href="${up}">${LOGO}Vitrina<span>HN</span></a><a class="cta" href="${up}">Abrir el comparador</a></div></header>
 <main class="wrap">${body}</main>
-<footer><div class="wrap"><p>Vitrina HN es un sitio independiente y no está afiliado a ninguna de las tiendas. Precios referenciales actualizados el ${esc(updatedText)}: el precio válido es el que muestra la tienda al comprar. <a href="${up}aviso-legal.html">Aviso legal</a></p>
+<footer><div class="wrap"><p data-nosnippet>Vitrina HN es un sitio independiente y no está afiliado a ninguna de las tiendas. Precios referenciales actualizados el ${esc(updatedText)}: el precio válido es el que muestra la tienda al comprar. <a href="${up}aviso-legal.html">Aviso legal</a></p>
 <p>${cats.map((c) => `<a href="${up}${c.id}/">${esc(c.name)}</a>`).join(' · ')}</p></div></footer>
 </body></html>`;
 }
@@ -263,7 +263,7 @@ ${related.length ? `<h2>Otros ${esc(catName(p.c).toLowerCase())} ${esc(p.b)}</h2
   const gaps = products.map((p) => { const av = p.o.filter((o) => o.a); if (av.length < 2) return null; const lo = Math.min(...av.map((o) => o.p)), hi = Math.max(...av.map((o) => o.p)); return { p, lo, hi, gap: hi - lo }; })
     .filter((x) => x && x.gap >= 200 && x.hi / x.lo < 2.2).sort((a, b) => b.gap - a.gap).slice(0, 80);
   const title = '¿Dónde está más barato? Diferencias de precio entre tiendas de Honduras | Vitrina HN';
-  const desc = `El mismo producto puede costar miles de lempiras menos en otra tienda. Las ${gaps.length} mayores diferencias de precio entre Diunsa, Jetstereo, La Curacao, Walmart, Elektra y más, actualizadas el ${updatedText}.`;
+  const desc = `El mismo producto puede costar miles de lempiras menos en otra tienda. Las ${gaps.length} mayores diferencias de precio entre Diunsa, La Curacao, Walmart, Elektra, Lady Lee y más, actualizadas el ${updatedText}.`;
   const body = `<p class="crumb"><a href="../">Inicio</a> › Dónde está más barato</p>
 <h1>¿Dónde está más barato? Las mayores diferencias de precio en Honduras</h1>
 <p class="lead">El mismo producto, en la tienda más barata y en la más cara. Actualizado el ${esc(updatedText)}.</p>

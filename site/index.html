@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>Vitrina HN: compara precios de tiendas en Honduras</title>
-<meta name="description" content="¿Dónde sale más barato? Compara precios de celulares, televisores, laptops, refrigeradoras, aires, consolas y más en Diunsa, Jetstereo, La Curacao, Walmart, Elektra, Lady Lee y otras tiendas de Honduras. Actualizado a diario.">
+<meta name="description" content="Compara en segundos el precio de celulares, televisores, laptops, refrigeradoras y más en Diunsa, La Curacao, Walmart, Elektra, Lady Lee, Gallo más Gallo y otras tiendas de Honduras. Mira dónde está más barato, si de verdad bajó y su historial de precios.">
 <link rel="canonical" href="https://vitrinahn.shop/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Vitrina HN","alternateName":"Vitrina Honduras","url":"https://vitrinahn.shop/","inLanguage":"es-HN","description":"Comparador de precios de tiendas de Honduras","potentialAction":{"@type":"SearchAction","target":"https://vitrinahn.shop/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -431,6 +431,9 @@ footer .wrap{padding-block:20px 90px}
 @media (prefers-reduced-motion:reduce){.skel{animation:none}}
 /* Portada: tarjetas por categoría */
 .home{margin:2px 0 26px}
+.intro{margin:4px 0 18px}
+.intro h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+.intro p{margin:0;color:var(--muted);font-size:15px;max-width:640px}
 .home h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
 .tile{position:relative;display:flex;flex-direction:column;height:196px;padding:16px 16px 0;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(155deg,#0F2A1F 0%,#0B1F17 55%,#123B2B 100%);box-shadow:0 1px 2px rgba(11,31,23,.12);transition:transform .15s ease,box-shadow .15s ease;isolation:isolate}
@@ -451,6 +454,8 @@ footer .wrap{padding-block:20px 90px}
 .tile .sh{display:none}
 @media (max-width:760px){
   .home{margin:0 0 20px}
+  .intro h1{font-size:21px}
+  .intro p{font-size:14px}
   .home h2{font-size:21px;margin-bottom:10px}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
   .tile,.tile.deal{height:auto;padding:0;background:none;box-shadow:none;color:var(--ink);border-radius:0;overflow:visible;align-items:center;text-align:center}
@@ -507,6 +512,7 @@ footer .wrap{padding-block:20px 90px}
         <option value="multi">En más tiendas</option>
       </select>
     </div>
+    <div class="intro" id="intro" hidden><h1>¿Dónde está más barato en Honduras?</h1><p>Compara el precio del mismo producto en Diunsa, La Curacao, Walmart, Elektra, Lady Lee, Gallo más Gallo y más tiendas, con su historial de precios.</p></div>
     <section class="home" id="home" hidden aria-label="Explora por categoría"></section>
     <div class="toolbar" id="toolbar">
       <h2 id="title">Todos los productos</h2>
@@ -523,7 +529,7 @@ footer .wrap{padding-block:20px 90px}
 <footer>
   <div class="wrap">
     <p><span id="updated"></span></p>
-    <p class="legal">Vitrina HN es un sitio independiente y no está afiliado a ninguna de las tiendas. Los precios son referenciales: el precio válido es el que muestra la tienda al comprar. Marcas y fotos pertenecen a sus dueños.</p>
+    <p class="legal" data-nosnippet>Vitrina HN es un sitio independiente y no está afiliado a ninguna de las tiendas. Los precios son referenciales: el precio válido es el que muestra la tienda al comprar. Marcas y fotos pertenecen a sus dueños.</p>
     <nav class="fcats" aria-label="Categorías"><a href="celulares/">Celulares</a> · <a href="laptops/">Laptops</a> · <a href="tablets/">Tablets</a> · <a href="televisores/">Televisores</a> · <a href="monitores/">Monitores</a> · <a href="impresoras/">Impresoras</a> · <a href="smartwatches/">Relojes inteligentes</a> · <a href="audifonos/">Audífonos</a> · <a href="audio/">Bocinas y audio</a> · <a href="consolas/">Consolas</a> · <a href="videojuegos/">Juegos y controles</a> · <a href="refrigeradoras/">Refrigeradoras</a> · <a href="lavadoras/">Lavadoras</a> · <a href="estufas/">Estufas</a> · <a href="microondas/">Microondas</a> · <a href="aires/">Aires acondicionados</a> · <a href="camas/">Camas</a> · <a href="freidoras/">Freidoras de aire</a> · <a href="licuadoras/">Licuadoras y cafeteras</a> · <a href="motos/">Motos</a> · <a href="accesorios/">Cargadores y cables</a></nav>
     <p class="flinks"><a href="mas-barato/">¿Dónde está más barato?</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#contacto">Contacto</a> · <a href="mailto:info@vitrina.hn">info@vitrina.hn</a></p>
   </div>
@@ -1016,7 +1022,7 @@ footer .wrap{padding-block:20px 90px}
   }
   function renderHome(show){
     const el = $('#home');
-    el.hidden = !show;
+    el.hidden = !show; $('#intro').hidden = !show;
     if (show && !el.innerHTML) { if (!homeHtml) buildHome(); el.innerHTML = homeHtml; }
   }
 

@@ -176,7 +176,9 @@ const COLOR_NAMES = {
   midnight: 'Medianoche', starlight: 'Blanco estelar', cosmic: 'Cósmico', galactic: 'Galáctico', sterling: 'Plata', neon: 'Neón',
   inox: 'Acero inoxidable', inoxidable: 'Acero inoxidable', acero: 'Acero inoxidable',
 };
-const MODELISH = (t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 6;
+// Códigos de tienda o de fábrica (SM-A175FZKD, DC16255) cambian con el color y no separan productos; los nombres de
+// modelo cortos (magic7, iphone17, note14, s25) sí: Magic7 y Magic6 son teléfonos distintos.
+const MODELISH = (t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 6 && !/^[a-z]{3,}\d{1,2}[a-z]?$/.test(t);
 // Colores de dos palabras en los nombres normalizados ("Blanco estelar", "Azul marino") se tratan como uno.
 const MULTI_COLOR = [[/blanco estelar/g, 'starlight'], [/azul marino/g, 'marino'], [/azul cobalto/g, 'cobalt'], [/verde azulado/g, 'teal'], [/verde oliva/g, 'olive'], [/verde salvia/g, 'sage'], [/rojo volcanico/g, 'volcanic'], [/acero inoxidable/g, 'inox']];
 const colorToks = (name) => MULTI_COLOR.reduce((t, [re, w]) => t.replace(re, w), deaccent(name).toLowerCase());

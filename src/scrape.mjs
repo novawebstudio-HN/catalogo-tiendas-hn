@@ -3,7 +3,6 @@
 // Si una tienda falla, se conserva su último archivo crudo para no vaciar el catálogo.
 // Uso: node src/scrape.mjs [tienda ...]   (sin argumentos corre todas; "none" no consulta ninguna)
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
-import { scrapeJetstereo } from './stores/jetstereo.mjs';
 import { scrapeDiunsa } from './stores/diunsa.mjs';
 import { scrapeCuracao } from './stores/curacao.mjs';
 import { scrapeElektra } from './stores/elektra.mjs';
@@ -26,7 +25,7 @@ const politeFetch = (url, opts = {}) => fetch(url, {
 });
 
 const SCRAPERS = {
-  jetstereo: scrapeJetstereo, diunsa: scrapeDiunsa, curacao: scrapeCuracao, elektra: scrapeElektra,
+  diunsa: scrapeDiunsa, curacao: scrapeCuracao, elektra: scrapeElektra,
   ladylee: scrapeLadyLee, walmart: scrapeWalmart, gallo: scrapeGallo, radioshack: scrapeRadioShack,
   tropigas: scrapeTropigas, acosa: scrapeAcosa, gamestation: scrapeGameStation, sycom: scrapeSycom,
 };
@@ -34,7 +33,6 @@ const NOTES = {
   curacao: 'Cobertura parcial: primeros productos de cada categoría.',
   radioshack: 'Cobertura parcial: primeros productos de cada categoría.',
   tropigas: 'Cobertura parcial: primeros productos de cada categoría.',
-  jetstereo: 'Precios de una captura manual desde Honduras.',
   acosa: 'Precios de una captura manual desde Honduras.',
 };
 
@@ -58,6 +56,8 @@ const only = process.argv.slice(2);
 await mkdir('data/raw', { recursive: true });
 const status = await readJson('data/status.json', {});
 const raw = {};
+// Tiendas que ya no se incluyen (Jetstereo: solo se podía capturar a mano).
+for (const id of Object.keys(status)) if (!SCRAPERS[id]) delete status[id];
 
 for (const [id, fn] of Object.entries(SCRAPERS)) {
   const file = `data/raw/${id}.json`;
