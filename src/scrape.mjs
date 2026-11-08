@@ -10,7 +10,6 @@ import { scrapeLadyLee } from './stores/ladylee.mjs';
 import { scrapeWalmart } from './stores/walmart.mjs';
 import { scrapeGallo } from './stores/gallo.mjs';
 import { scrapeRadioShack } from './stores/radioshack.mjs';
-import { scrapeTropigas } from './stores/tropigas.mjs';
 import { scrapeAcosa } from './stores/acosa.mjs';
 import { scrapeGameStation } from './stores/gamestation.mjs';
 import { scrapeSycom } from './stores/sycom.mjs';
@@ -27,13 +26,10 @@ const politeFetch = (url, opts = {}) => fetch(url, {
 const SCRAPERS = {
   diunsa: scrapeDiunsa, curacao: scrapeCuracao, elektra: scrapeElektra,
   ladylee: scrapeLadyLee, walmart: scrapeWalmart, gallo: scrapeGallo, radioshack: scrapeRadioShack,
-  tropigas: scrapeTropigas, acosa: scrapeAcosa, gamestation: scrapeGameStation, sycom: scrapeSycom,
+  acosa: scrapeAcosa, gamestation: scrapeGameStation, sycom: scrapeSycom,
 };
 const NOTES = {
-  curacao: 'Cobertura parcial: primeros productos de cada categoría.',
-  radioshack: 'Cobertura parcial: primeros productos de cada categoría.',
-  tropigas: 'Cobertura parcial: primeros productos de cada categoría.',
-  acosa: 'Precios de una captura manual desde Honduras.',
+    acosa: 'Precios de una captura manual desde Honduras.',
 };
 
 const readJson = async (p, fallback) => { try { return JSON.parse(await readFile(p, 'utf8')); } catch { return fallback; } };
@@ -56,7 +52,8 @@ const only = process.argv.slice(2);
 await mkdir('data/raw', { recursive: true });
 const status = await readJson('data/status.json', {});
 const raw = {};
-// Tiendas que ya no se incluyen (Jetstereo: solo se podía capturar a mano).
+// Tiendas que ya no se incluyen (Jetstereo: solo se podía capturar a mano; Tropigas: bloquea sus páginas de producto
+// a consultas automáticas desde noviembre de 2026 y sus categorías ya no traen productos).
 for (const id of Object.keys(status)) if (!SCRAPERS[id]) delete status[id];
 
 // Las tiendas se consultan al mismo tiempo (cada una a su ritmo pausado, en su propio servidor): la corrida dura lo que
