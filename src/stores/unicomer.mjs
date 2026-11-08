@@ -144,12 +144,16 @@ export function makeUnicomerSitemap({ id, site, sitemap, label, perRun = Number(
     // Primero lo que nunca se vio o cambió según el sitemap; después, los más viejos para refrescar su precio.
     const fresh = entries.filter((e) => !old.has(e.url) || (e.mod && e.mod > (old.get(e.url).mod || '')));
     const stale = entries.filter((e) => old.has(e.url) && !fresh.includes(e)).sort((a, b) => String(old.get(a.url).seen || '').localeCompare(String(old.get(b.url).seen || '')));
-    const todo = [...fresh.slice(0, perRun), ...stale.slice(0, refresh)];
+    // Primera vez (o si se perdió el archivo): se intenta todo, con un límite de tiempo; lo que falte sigue en la próxima corrida.
+    const firstFill = old.size < entries.length * 0.5;
+    const todo = firstFill ? fresh : [...fresh.slice(0, perRun), ...stale.slice(0, refresh)];
+    const deadline = Date.now() + Number(process.env.UNICOMER_MAX_MIN || 25) * 60e3;
     const live = new Set(entries.map((e) => e.url));
     const out = new Map([...old].filter(([u]) => live.has(u)));
     let done = 0, fails = 0;
     const now = new Date().toISOString();
     for (const e of todo) {
+      if (Date.now() > deadline) break;
       try {
         const r = await fetch(e.url, { headers: { Accept: 'text/html,application/xhtml+xml' } });
         if (r.status === 404) { out.delete(e.url); continue; }
