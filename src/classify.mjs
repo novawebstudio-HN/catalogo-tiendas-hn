@@ -13,7 +13,9 @@ const RULES = [
   [/licuadora|cafetera|batidora|procesador de alimentos|extractor de jugo|exprimidor el|percolad|\btostador|sandwichera|waflera/i, 'licuadoras'],
   [/\bcelular|smartphone|\biphone\b|\btel[eé]fono\b/i, 'celulares'],
   [/\blaptop|notebook|\bmacbook|chromebook|port[aá]til\b.*(core|ryzen|celeron|intel|amd)/i, 'laptops'],
-  [/\btablet|\bipad\b|\btableta\b/i, 'tablets'],
+  [/\btablet|\bipad\b|\btableta\b|galaxy tab|redmi pad|xiaomi pad|honor pad|lenovo tab|\bmatepad/i, 'tablets'],
+  // Teléfonos que la tienda nombra sin decir "celular" (Xiaomi Redmi 17 4GB + 128GB, Honor X7e…).
+  [/\b(galaxy [asmz]\d|redmi(?! pad)|poco [cfmx]\d|honor (x\d|magic|play|\d{3})|moto(rola)? (g|e|edge)\d*|tecno (spark|camon|pova|pop)|infinix (hot|note|smart|zero|gt)|zte blade|oppo (a|reno)\d*|realme (c|note|gt)?\d|vivo [yvx]\d|huawei (nova|y\d|pura|mate)|pixel \d).*\d+\s?gb/i, 'celulares'],
   [/\bmonitor\b/i, 'monitores'],
   [/impresora|multifuncional/i, 'impresoras'],
   [/reloj inteligente|smart ?watch|smart ?band|\bwatch\b.*(serie|series|ultra|se\b|gt|fit)/i, 'smartwatches'],

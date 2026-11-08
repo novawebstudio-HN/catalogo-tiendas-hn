@@ -35,7 +35,7 @@ git config user.email >/dev/null || git config user.email "$(gh api user -q '.id
 npm install --no-save --no-audit --no-fund --silent playwright
 chmod +x tools/captura-mac.sh
 
-paso "Programando la captura: 9:15 a. m., 7:40 p. m. y cada vez que enciendas la Mac"
+paso "Programando la captura: cada 3 horas mientras la Mac esté encendida, y al encenderla"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$PLIST" <<EOF
@@ -46,10 +46,7 @@ cat > "$PLIST" <<EOF
   <key>Label</key><string>$LABEL</string>
   <key>ProgramArguments</key><array><string>/bin/bash</string><string>$DIR/tools/captura-mac.sh</string><string>--auto</string></array>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
-  <key>StartCalendarInterval</key><array>
-    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>15</integer></dict>
-    <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>40</integer></dict>
-  </array>
+  <key>StartInterval</key><integer>10800</integer>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>$HOME/Library/Logs/vitrina-captura.log</string>
   <key>StandardErrorPath</key><string>$HOME/Library/Logs/vitrina-captura.log</string>
@@ -59,4 +56,4 @@ EOF
 launchctl bootout "gui/$(id -u)/$LABEL" >/dev/null 2>&1 || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 
-printf '\n\033[1;32m✓ Listo.\033[0m La captura corre a las 9:15 a. m. y 7:40 p. m. (si la Mac dormía, al despertar),\ny al encenderla si no hubo captura en las últimas 6 horas. Ahora mismo arranca una (se abre Chrome unos minutos).\nRegistro: ~/Library/Logs/vitrina-captura.log  ·  A mano: bash ~/vitrina-hn/tools/captura-mac.sh\n'
+printf '\n\033[1;32m✓ Listo.\033[0m La captura de Acosa corre cada 3 horas mientras la Mac esté encendida\ny al encenderla. Ahora mismo arranca una (se abre Chrome unos minutos).\nRegistro: ~/Library/Logs/vitrina-captura.log  ·  A mano: bash ~/vitrina-hn/tools/captura-mac.sh\n'

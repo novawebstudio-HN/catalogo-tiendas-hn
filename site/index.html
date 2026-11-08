@@ -249,6 +249,11 @@ dialog.sheet::backdrop{background:rgba(20,27,35,.45)}
 .refnote{font-size:13px;color:var(--muted);margin:10px 0 0}
 @media (max-width:760px){.only-s{display:inline}.otable .sub2.only-s{display:block}}
 .chart{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#fff}
+.chartw{position:relative;touch-action:pan-y;cursor:crosshair}
+.ctip{position:absolute;top:8px;pointer-events:none;background:#fff;border:1px solid var(--line-2);border-radius:10px;box-shadow:0 6px 18px rgba(20,27,35,.12);padding:8px 10px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2}
+.ctip b{font-variant-numeric:tabular-nums}
+.ctip .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ctip .up{color:#B4231B;font-weight:600}.ctip .dn{color:#0F7A4B;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:13.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .verdicts{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
@@ -1107,6 +1112,28 @@ footer .wrap{padding-block:20px 90px}
   const detCache = {};
   const loadDetails = (cat) => detCache[cat] ||= fetch(`details/${cat}.json`, {cache:'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 
+  // Al pasar el mouse (o el dedo) por la gráfica: precio de cada tienda en ese día.
+  function chartHover(w){
+    const c = JSON.parse(w.dataset.c), svg = $('svg', w), tip = $('.ctip', w), g = $('.cg', w), dots = w.querySelectorAll('.cd');
+    const yv = (v) => c.T + (c.hi - v) / (c.hi - c.lo) * (c.H - c.T - c.B);
+    const show = (e) => {
+      const r = svg.getBoundingClientRect(); if (!r.width) return;
+      const px = (e.clientX - r.left) / r.width * c.W;
+      const d = Math.max(c.minD, Math.min(TODAY, Math.round(c.minD + (px - c.L) / (c.W - c.L - c.R) * c.span)));
+      const X = c.L + (d - c.minD) / c.span * (c.W - c.L - c.R);
+      const rows = c.s.map(([s, e]) => { let v = null, prev = null; for (const x of e) { if (x[0] <= d) { prev = v; v = x; } else break; } return v && [s, v[1], v[0] === d && prev ? v[1] - prev[1] : 0]; });
+      g.setAttribute('x1', X); g.setAttribute('x2', X); g.setAttribute('opacity', .5);
+      dots.forEach((dot, i) => { const row = rows[i]; dot.setAttribute('opacity', row ? 1 : 0); if (row) { dot.setAttribute('cx', X); dot.setAttribute('cy', yv(row[1])); } });
+      tip.innerHTML = `<b>${esc(dayDate(d, {weekday:'short', day:'numeric', month:'short'}))}</b>` + rows.filter(Boolean).sort((a, b) => a[1] - b[1]).map(([s, v, ch]) =>
+        `<div><span class="sw" style="background:var(--s-${s})"></span>${esc(storeName(s))} <b>${plain(v)}</b>${ch ? ` <span class="${ch > 0 ? 'up' : 'dn'}">${ch > 0 ? '+' : '−'}${plain(Math.abs(ch)).slice(2)}</span>` : ''}</div>`).join('');
+      tip.hidden = false;
+      const left = X / c.W * r.width, tw = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(r.width - tw, left - tw / 2)) + 'px';
+    };
+    const hide = () => { tip.hidden = true; g.setAttribute('opacity', 0); dots.forEach(d => d.setAttribute('opacity', 0)); };
+    w.addEventListener('pointermove', show); w.addEventListener('pointerdown', show); w.addEventListener('pointerleave', hide);
+  }
+
   function chartSvg(h, offers){
     const series = Object.entries(h || {}).filter(([s, e]) => e?.length);
     if (!series.length) return '';
@@ -1128,7 +1155,9 @@ footer .wrap{padding-block:20px 90px}
     }).join('');
     const ticks = [lo + pad, (lo + hi) / 2, hi - pad].map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E6EAEE"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A949E">${fmt.format(Math.round(v))}</text>`).join('');
     const xt = [minD, Math.round((minD + TODAY)/2), TODAY].filter((v,i,a)=>a.indexOf(v)===i).map(d => `<text x="${x(d)}" y="${H-8}" text-anchor="${d===minD?'start':d===TODAY?'end':'middle'}" font-size="11" fill="#8A949E">${dayDate(d)}</text>`).join('');
-    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historial de precios">${ticks}${lines}${xt}</svg>
+    const meta = esc(JSON.stringify({ minD, span, W, H, L, R, T, B, lo, hi, s: series }));
+    const marks = `<line class="cg" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#141B23" stroke-dasharray="3 3" opacity="0"/>` + series.map(([s]) => `<circle class="cd" r="5" fill="var(--s-${s})" stroke="#fff" stroke-width="2" opacity="0"/>`).join('');
+    return `<div class="chartw" data-c="${meta}"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historial de precios">${ticks}${lines}${xt}${marks}</svg><div class="ctip" hidden></div></div>
       <div class="legend">${series.map(([s]) => `<span><span class="sw" style="background:var(--s-${s})"></span>${esc(storeName(s))}</span>`).join('')}</div>`;
   }
 
@@ -1225,7 +1254,11 @@ footer .wrap{padding-block:20px 90px}
     const det = (await loadDetails(p.c))[p.id] || {};
     if (!sheet.open || $('#shTitle', sheet)?.textContent !== p.n) return;
     // Galería
-    const pics = [...new Set([imgSrc(p), ...(det.g || []).filter((u, j) => u !== p.i && !(p.t && j === (p.gi || 0)))].filter(Boolean))].slice(0, 8);
+    // Fotos sin repetir: la misma foto suele venir en varios tamaños o con parámetros distintos.
+    const picKey = (u) => String(u).toLowerCase().replace(/[?#].*$/, '').replace(/\/cache\/[0-9a-f]{20,}\//, '/').replace(/[-_](\d{2,4})x(\d{2,4})(?=\.\w+$)/, '').replace(/^https?:\/\/[^/]+/, '').replace(/\.(webp|jpe?g|png)$/, '');
+    const seenPic = new Set();
+    const pics = [imgSrc(p), ...(det.g || []).filter((u, j) => !(p.t && j === (p.gi || 0)))].filter(Boolean)
+      .filter((u) => { const k = u === imgSrc(p) && p.i ? picKey(p.i) : picKey(u); if (seenPic.has(k)) return false; seenPic.add(k); return true; }).slice(0, 8);
     if (pics.length > 1) {
       $('#galTh', sheet).innerHTML = pics.map((u,i) => `<button aria-current="${i===0}" data-pic="${esc(u)}" aria-label="Foto ${i+1}">${imgTag(u, initial, 'loading="lazy"')}</button>`).join('');
       $('#galTh', sheet).onclick = (e) => { const b = e.target.closest('[data-pic]'); if (!b) return; $('#galMain', sheet).innerHTML = imgTag(b.dataset.pic, initial); $('#galTh', sheet).querySelectorAll('button').forEach(x => x.setAttribute('aria-current', x === b)); };
@@ -1237,6 +1270,7 @@ footer .wrap{padding-block:20px 90px}
     if (chart || vs.length) {
       $('#shHist', sheet).innerHTML = `<h3>Historial de precio</h3>
         ${vs.length ? `<ul class="verdicts">${vs.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}${chart}`;
+      const cw = $('.chartw', sheet); if (cw) chartHover(cw);
     } else $('#shHist', sheet).remove();
     // Características y descripción
     const specs = det.s || [];

@@ -181,7 +181,9 @@ const COLOR_NAMES = {
 const MODELISH = (t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 6 && !/^[a-z]{3,}\d{1,2}[a-z]?$/.test(t);
 // Colores de dos palabras en los nombres normalizados ("Blanco estelar", "Azul marino") se tratan como uno.
 const MULTI_COLOR = [[/blanco estelar/g, 'starlight'], [/azul marino/g, 'marino'], [/azul cobalto/g, 'cobalt'], [/verde azulado/g, 'teal'], [/verde oliva/g, 'olive'], [/verde salvia/g, 'sage'], [/rojo volcanico/g, 'volcanic'], [/acero inoxidable/g, 'inox']];
-const colorToks = (name) => MULTI_COLOR.reduce((t, [re, w]) => t.replace(re, w), deaccent(name).toLowerCase());
+// "iPhone 17PROMAX" o "17Pro" se leen como "17 pro max" / "17 pro".
+const colorToks = (name) => MULTI_COLOR.reduce((t, [re, w]) => t.replace(re, w), deaccent(name).toLowerCase()
+  .replace(/(\d|\b)promax\b/g, '$1 pro max').replace(/(\d)(pro|max|plus|ultra|air|mini)\b/g, '$1 $2'));
 export function colorFamily(p) {
   const toks = colorToks(p.n).split(/[^a-z0-9]+/).filter(Boolean);
   const colors = [], rest = [];
@@ -320,7 +322,7 @@ function bestName(ps) {
   const brand = ps.find((p) => p.brand)?.brand || '';
   let fallback = '';
   for (const p of ps) {
-    const d = displayName(p.name, p.cat, brand);
+    const d = displayName(p.name, p.cat, brand).replace(/(\d)\s?PRO\s?MAX\b/gi, '$1 Pro Max').replace(/(\d)(PRO|MAX|PLUS|ULTRA)\b/gi, (m, a, b) => `${a} ${b[0]}${b.slice(1).toLowerCase()}`);
     if (d.includes(' · ') || /^(Televisor|Aire acondicionado|Refrigeradora|Congelador|Frigobar|Lavadora|Secadora|Centro de lavado|Laptop) /.test(d)) return d;
     fallback ||= d;
   }
@@ -501,12 +503,13 @@ export function popularOrder(products) {
 }
 
 export function buildCatalog(rawByStore, status) {
-  const all = clean(Object.values(rawByStore).flat());
+  const all = clean(Object.values(rawByStore).flat().filter((p) => !p.skip));
   const used = new Set(all.map((p) => p.cat));
   const products = popularOrder(group(all));
   // Familias: mismo nombre salvo el color (y, en celulares, tablets y laptops, salvo la capacidad).
   // Cada combinación color+capacidad aparece una sola vez y los precios deben ser parecidos.
   const fam = {};
+  const merged = new Set();
   for (const p of products) {
     const f = VARIANT_CATS.has(p.c) ? variantFamily(p) : { ...colorFamily(p), cap: '', storage: 0, ram: 0 };
     if (f.color || f.cap) (fam[f.key] ||= []).push([p, f]);
@@ -516,11 +519,24 @@ export function buildCatalog(rawByStore, status) {
     // Si unos integrantes dicen la capacidad y otros no, se agrupan solo los que la dicen.
     if (list.some(([, f]) => f.cap) && list.some(([, f]) => !f.cap)) list = list.filter(([, f]) => f.cap);
     // Misma capacidad y color repetidos (tiendas que no dicen la RAM o el color): se queda el más barato.
+    // Si son de tiendas distintas, las ofertas del otro se suman al que se queda (así no queda una tarjeta suelta).
     const best = new Map();
-    for (const e of list) { const k = `${e[1].storage}|${e[1].color}`; const price = Math.min(...e[0].o.map((o) => o.p)); if (!best.has(k) || price < best.get(k)[1]) best.set(k, [e, price]); }
+    for (const e of list) {
+      const k = `${e[1].storage}|${e[1].color}`; const price = Math.min(...e[0].o.map((o) => o.p));
+      const cur = best.get(k);
+      if (!cur) { best.set(k, [e, price]); continue; }
+      const [keep, drop] = price < cur[1] ? [e, cur[0]] : [cur[0], e];
+      const st = new Set(keep[0].o.map((o) => o.s));
+      if (drop[0].o.every((o) => !st.has(o.s))) { keep[0].o.push(...drop[0].o); keep[0].o.sort((a, b) => a.p - b.p); merged.add(drop[0]); }
+      best.set(k, [keep, Math.min(price, cur[1])]);
+    }
     list = [...best.values()].map(([e]) => e);
-    // Un integrante sin color, cuando otro de la misma capacidad sí lo dice, es casi siempre el mismo producto.
-    list = list.filter(([, f]) => f.color || !list.some(([, g]) => g.color && g.storage === f.storage));
+    // Un integrante sin color, cuando otro de la misma capacidad y de la misma tienda sí lo dice, es casi siempre el mismo
+    // producto y se descarta. Si es de otra tienda (Walmart vende "iPhone 17 Pro 256 GB" sin color), se queda en la familia
+    // como "Color a elegir" para que todo el modelo aparezca en una sola tarjeta.
+    const storesOf = (p) => new Set(p.o.map((o) => o.s));
+    list = list.filter(([p, f]) => f.color || !list.some(([q, g]) => g.color && g.storage === f.storage && [...storesOf(p)].some((s) => storesOf(q).has(s))));
+    if (list.some(([, f]) => f.color)) for (const e of list) if (!e[1].color) e[1] = { ...e[1], color: 'Color a elegir' };
     if (list.length < 2) continue;
     const withCap = list.every(([, f]) => f.cap);
     const prices = list.map(([p]) => Math.min(...p.o.map((o) => o.p)));
@@ -535,6 +551,6 @@ export function buildCatalog(rawByStore, status) {
       ok: status[id]?.ok ?? false, manual: !!status[id]?.manual, updated: status[id]?.updated || null, note: status[id]?.note || '',
     }])),
     categories: CATEGORIES.filter((c) => used.has(c.id)).map(({ id, name, group }) => ({ id, name, group })),
-    products,
+    products: merged.size ? products.filter((p) => !merged.has(p)) : products,
   };
 }

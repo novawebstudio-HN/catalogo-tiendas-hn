@@ -59,12 +59,14 @@ const raw = {};
 // Tiendas que ya no se incluyen (Jetstereo: solo se podía capturar a mano).
 for (const id of Object.keys(status)) if (!SCRAPERS[id]) delete status[id];
 
-for (const [id, fn] of Object.entries(SCRAPERS)) {
+// Las tiendas se consultan al mismo tiempo (cada una a su ritmo pausado, en su propio servidor): la corrida dura lo que
+// la tienda más lenta y no la suma de todas, y así se puede actualizar varias veces al día.
+await Promise.all(Object.entries(SCRAPERS).map(async ([id, fn]) => {
   const file = `data/raw/${id}.json`;
   if (only.length && !only.includes(id)) {
     raw[id] = await readJson(file, []);
     if (!raw[id].length) { const m = await loadManual(id); if (m) raw[id] = m.items; }
-    continue;
+    return;
   }
   const t0 = Date.now();
   try {
@@ -89,7 +91,9 @@ for (const [id, fn] of Object.entries(SCRAPERS)) {
       console.log(`✗ ${id}: ${e.message || e} (se conservan ${raw[id].length} productos anteriores)`);
     }
   }
-}
+}));
+// El orden de las tiendas en el catálogo no depende de cuál terminó primero.
+for (const id of Object.keys(SCRAPERS)) { const v = raw[id]; delete raw[id]; raw[id] = v; }
 
 await writeFile('data/status.json', JSON.stringify(status, null, 2));
 const catalog = buildCatalog(raw, status);

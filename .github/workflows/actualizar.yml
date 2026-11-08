@@ -2,7 +2,7 @@ name: Actualizar catálogo
 
 on:
   schedule:
-    - cron: '17 12 * * *'   # todos los días ~6:17 a. m. hora de Honduras
+    - cron: '17 0,6,12,18 * * *'   # cada 6 horas: ~6:17 a. m., 12:17 p. m., 6:17 p. m. y 12:17 a. m. hora de Honduras
   workflow_dispatch:
     inputs:
       tiendas:
@@ -78,6 +78,10 @@ jobs:
           git init -q -b main && git add -A
           git -c user.name=vitrina-bot -c user.email=vitrina-bot@users.noreply.github.com commit -qm "Página publicada $(date -u +'%Y-%m-%d %H:%M') UTC"
           git push -qf git@github.com:novawebstudio-HN/vitrinahn-web.git main
+      # Si una tienda falló, la corrida termina en rojo (después de publicar lo que sí se pudo) y GitHub te avisa por correo.
+      - name: Revisar que todas las tiendas respondieron
+        run: |
+          node -e 'const s=require("./data/status.json");const bad=Object.entries(s).filter(([,v])=>!v.ok);if(bad.length){for(const[k,v]of bad)console.log(`::error title=${k} no se actualizó::${v.error||"sin detalle"} (desde ${v.updated||"?"})`);process.exit(1)}console.log("Todas las tiendas OK")'
       - name: Preparar la página (GitHub Pages de este repo, mientras no exista el repo público)
         if: steps.pub.outputs.viejo == '1'
         uses: actions/upload-pages-artifact@v3

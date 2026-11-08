@@ -2,8 +2,8 @@
 # Captura Acosa desde la Mac y sube el resultado a GitHub (la página se actualiza sola después).
 # La corre a diario el agente que instala tools/instalar-mac.sh; también se puede correr a mano:
 #   bash ~/vitrina-hn/tools/captura-mac.sh
-# El agente la llama con --auto (9:15 a. m., 7:40 p. m. y al encender/iniciar sesión): en ese modo se salta
-# si ya hubo una captura buena en las últimas 6 horas. A mano siempre corre.
+# El agente la llama con --auto (cada 3 horas y al encender/iniciar sesión): en ese modo se salta si ya hubo una
+# captura buena en las últimas 2.5 horas. A mano siempre corre.
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 cd "$(dirname "$0")/.." || exit 1
@@ -12,7 +12,7 @@ MARCA="$HOME/.vitrina-hn-ultima-captura"
 AUTO=0; args=(); for a in "$@"; do [ "$a" = "--auto" ] && AUTO=1 || args+=("$a"); done
 if [ $AUTO -eq 1 ]; then
   ultima=$(cat "$MARCA" 2>/dev/null || echo 0)
-  if [ $(( $(date +%s) - ultima )) -lt 21600 ]; then echo "$(date '+%Y-%m-%d %H:%M') ya hubo captura hace menos de 6 h; se omite."; exit 0; fi
+  if [ $(( $(date +%s) - ultima )) -lt 9000 ]; then echo "$(date '+%Y-%m-%d %H:%M') ya hubo captura hace menos de 2.5 h; se omite."; exit 0; fi
   sleep 45   # al encender, dar tiempo a que conecte el wifi
 fi
 listo() { date +%s > "$MARCA"; }
