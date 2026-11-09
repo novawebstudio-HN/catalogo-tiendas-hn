@@ -1,63 +1,64 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-11-09T06:50:36.209Z",
+    "updated": "2026-11-09T22:31:35.022Z",
     "count": 1551,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-11-09T07:13:35.300Z",
-    "count": 519,
+    "manual": true,
+    "updated": "2026-11-09T20:47:36.440Z",
+    "count": 1647,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-11-09T06:48:39.811Z",
-    "count": 316,
+    "updated": "2026-11-09T22:29:32.898Z",
+    "count": 319,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-11-09T06:49:49.539Z",
-    "count": 925,
+    "updated": "2026-11-09T22:30:32.762Z",
+    "count": 927,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-11-09T06:48:44.320Z",
-    "count": 348,
+    "updated": "2026-11-09T22:29:33.570Z",
+    "count": 340,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-11-09T06:53:33.014Z",
+    "updated": "2026-11-09T22:32:36.204Z",
     "count": 331,
     "note": ""
   },
   "radioshack": {
     "ok": true,
-    "updated": "2026-11-09T07:13:17.469Z",
-    "count": 772,
+    "updated": "2026-11-09T22:36:39.033Z",
+    "count": 777,
     "note": "Precios de una captura desde Honduras."
   },
   "acosa": {
     "ok": true,
     "manual": true,
-    "updated": "2026-11-08T19:49:58.488Z",
-    "count": 635,
+    "updated": "2026-11-09T20:45:21.946Z",
+    "count": 634,
     "note": "Precios de una captura desde Honduras."
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-11-09T06:52:26.642Z",
+    "updated": "2026-11-09T22:33:15.764Z",
     "count": 2708,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-11-09T06:49:45.658Z",
-    "count": 438,
+    "updated": "2026-11-09T22:30:46.947Z",
+    "count": 439,
     "note": ""
   }
 }
