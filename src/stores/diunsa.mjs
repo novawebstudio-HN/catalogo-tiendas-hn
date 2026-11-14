@@ -26,7 +26,10 @@ const body = (groupCode, search = '') => JSON.stringify({
 });
 
 // Grupos de los que no se toma nada aunque el nombre parezca de la categoría (inflables, ventiladores, etc.).
-const SKIP_GROUPS = new Set(['365', '194', '142', '337', '251', '156', '107', '315', '283']);
+const SKIP_GROUPS = new Set(['365', '194', '156', '107']);
+// Grupos de tecnología y electrodomésticos sin categoría propia: lo que el nombre no clasifica va a "Otros"
+// (smart home, cámaras y drones, ventiladores, aspiradoras, ollas eléctricas, protectores de voltaje…).
+const OTHER_GROUPS = new Set(['283', '2551', '255', '199', '316', '1001', '326', '331', '335', '259', '260', '243', '245', '337', '251', '265', '315', '142', '317', '280']);
 
 function toItem(p, cat) {
   const price = Number(p.newPrice || 0);
@@ -80,8 +83,9 @@ export async function scrapeDiunsa({ fetch, sleep = (ms) => new Promise((r) => s
     if (seen.has(p.code)) return;
     const groups = String(p.materialGroupCode || '').split(',');
     if (groups.some((g) => MAP[g] || SKIP_GROUPS.has(g))) return;
-    if (/vehicul|carro|moto|repuesto|accesorio/i.test(p.materialGroupName || '')) return;
-    const cat = catFromName(p.name);
+    const other = groups.some((g) => OTHER_GROUPS.has(g));
+    if (!other && /vehicul|carro|moto|repuesto|accesorio/i.test(p.materialGroupName || '')) return;
+    const cat = catFromName(p.name) || (other ? 'otros' : null);
     if (!cat) return;
     const it = toItem(p, cat);
     if (it) { seen.add(p.code); out.push(it); extra++; }

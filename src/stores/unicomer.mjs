@@ -142,7 +142,8 @@ export function makeUnicomerSitemap({ id, site, sitemap, label, perRun = Number(
     if (!entries.length) throw new Error(`${label}: sitemap sin productos`);
     const old = new Map(prev.filter((p) => p.url).map((p) => [p.url, p]));
     // Primero lo que nunca se vio o cambió según el sitemap; después, los más viejos para refrescar su precio.
-    const fresh = entries.filter((e) => !old.has(e.url) || (e.mod && e.mod > (old.get(e.url).mod || '')));
+    // También se vuelven a abrir las páginas que antes se saltaron sin guardar datos (antes de que existiera "Otros").
+    const fresh = entries.filter((e) => !old.has(e.url) || (e.mod && e.mod > (old.get(e.url).mod || '')) || (old.get(e.url).skip && !old.get(e.url).name));
     const stale = entries.filter((e) => old.has(e.url) && !fresh.includes(e)).sort((a, b) => String(old.get(a.url).seen || '').localeCompare(String(old.get(b.url).seen || '')));
     // Primera vez (o si se perdió el archivo): se intenta todo, con un límite de tiempo; lo que falte sigue en la próxima corrida.
     const firstFill = old.size < entries.length * 0.5;
@@ -159,8 +160,9 @@ export function makeUnicomerSitemap({ id, site, sitemap, label, perRun = Number(
         if (r.status === 404) { out.delete(e.url); continue; }
         if (!r.ok) { fails++; if (fails > 25) break; await sleep(5000); continue; }
         const p = parseUnicomerProduct(await r.text(), e.url, site);
-        const cat = p && catFromName(p.name);
-        if (!p || !cat) { out.set(e.url, { url: e.url, mod: e.mod, seen: now, skip: true }); }
+        // Todo su catálogo es tecnología, electrodomésticos y hogar: lo que no tiene categoría propia va a "Otros".
+        const cat = p && (catFromName(p.name) || 'otros');
+        if (!p) { out.set(e.url, { url: e.url, mod: e.mod, seen: now, skip: true }); }
         else out.set(e.url, { store: id, cat, brand: p.brand, name: p.name, price: p.price, regular: p.regular, available: p.available, url: e.url, img: p.img, sku: p.sku, model: '', mod: e.mod, seen: now });
         done++;
       } catch { fails++; if (fails > 25) break; }

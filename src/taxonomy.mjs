@@ -8,9 +8,16 @@ export const CATEGORIES = [
   { id: 'impresoras', name: 'Impresoras', group: 'Tecnología' },
   { id: 'smartwatches', name: 'Relojes inteligentes', group: 'Tecnología', min: 500 },
   { id: 'accesorios', name: 'Cargadores y cables', group: 'Tecnología', min: 100 },
+  { id: 'computadoras', name: 'Computadoras de escritorio', group: 'Computación', min: 4000 },
+  { id: 'perifericos', name: 'Mouse, teclados y webcams', group: 'Computación', min: 100 },
+  { id: 'almacenamiento', name: 'Memorias USB, SSD y discos', group: 'Computación', min: 100 },
+  { id: 'componentes', name: 'Componentes de PC', group: 'Computación', min: 200 },
+  { id: 'redes', name: 'Routers y redes', group: 'Computación', min: 200 },
+  { id: 'camaras', name: 'Cámaras y seguridad', group: 'Tecnología', min: 300 },
+  { id: 'sillas', name: 'Sillas de oficina y gamer', group: 'Computación', min: 800 },
   { id: 'televisores', name: 'Televisores', group: 'Entretenimiento' },
-  { id: 'audio', name: 'Bocinas y audio', group: 'Entretenimiento' },
-  { id: 'audifonos', name: 'Audífonos', group: 'Entretenimiento', min: 300 },
+  { id: 'audio', name: 'Bocinas y audio', group: 'Entretenimiento', min: 300 },
+  { id: 'audifonos', name: 'Audífonos', group: 'Entretenimiento', min: 150 },
   { id: 'consolas', name: 'Consolas', group: 'Entretenimiento' },
   { id: 'videojuegos', name: 'Juegos y controles', group: 'Entretenimiento', min: 300 },
   { id: 'refrigeradoras', name: 'Refrigeradoras y congeladores', group: 'Línea blanca' },
@@ -22,7 +29,12 @@ export const CATEGORIES = [
   { id: 'freidoras', name: 'Freidoras de aire', group: 'Hogar' },
   { id: 'licuadoras', name: 'Licuadoras y cafeteras', group: 'Hogar', min: 500 },
   { id: 'motos', name: 'Motos', group: 'Vehículos', min: 10000 },
+  // Todo lo que la tienda vende en sus secciones de tecnología, electro y hogar y no cae en una categoría de arriba:
+  // no se pierde y se encuentra con la búsqueda.
+  { id: 'otros', name: 'Otros de tecnología y hogar', group: 'Otros', min: 50 },
 ];
+// Categorías nuevas que vienen de reglas precisas por tipo de producto: no pasan por el filtro de accesorios.
+export const PRECISE_CATS = new Set(['computadoras', 'perifericos', 'almacenamiento', 'componentes', 'redes', 'camaras', 'sillas', 'otros']);
 
 // El orden define cómo se listan las tiendas en la página.
 export const STORES = {

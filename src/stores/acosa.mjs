@@ -30,13 +30,15 @@ const APPLIANCE = [
   [/\bestufa\b|\bcocina\b/i, 'estufas'], [/aire acond|minisplit|mini split/i, 'aires'],
 ];
 
+// Las dos ramas que se descargan son de tecnología y electrodomésticos: lo que no tiene una categoría propia va a
+// "Otros", y al armar el catálogo (build.mjs) se reclasifica por nombre (mouse, discos, routers…). Este archivo no
+// importa nada porque también corre dentro del navegador (captura desde la Mac y botón del navegador).
 function classify(p) {
   const ids = new Set((p.categories || []).map((c) => Number(c.id)));
   const rule = RULES.find(([id]) => ids.has(id));
-  if (!rule) return null;
-  let cat = rule[1];
+  let cat = rule?.[1] || null;
   if (cat === 'electro') cat = APPLIANCE.find(([re]) => re.test(p.name))?.[1] || null;
-  return cat;
+  return cat || 'otros';
 }
 
 export const htmlToText = (h) => String(h || '')

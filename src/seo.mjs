@@ -113,14 +113,16 @@ function modelCard(m, up) {
 }
 // Tarjetas de una lista: un modelo aparece una sola vez.
 function cardsFor(list, up, max) {
-  const seen = new Set(); const out = [];
+  const seen = new Set(); const out = []; const urls = [];
   for (const p of list) {
     const m = modelOf.get(p);
-    if (m) { if (seen.has(m)) continue; seen.add(m); out.push(modelCard(m, up)); } else out.push(card(p, up));
+    if (m) { if (seen.has(m)) continue; seen.add(m); out.push(modelCard(m, up)); urls.push(`${SITE}/m/${m.slug}/`); } else { out.push(card(p, up)); urls.push(`${SITE}/p/${productSlug(p)}/`); }
     if (out.length >= max) break;
   }
-  return { html: out.join(''), shown: out.length, total: new Set(list.map((p) => modelOf.get(p) || p)).size };
+  return { html: out.join(''), shown: out.length, total: new Set(list.map((p) => modelOf.get(p) || p)).size, urls };
 }
+// Lista de productos de una página (datos estructurados ItemList), en el mismo orden en que se muestran.
+const itemListLd = (urls, name) => ({ '@type': 'ItemList', name, numberOfItems: urls.length, itemListElement: urls.slice(0, 50).map((url, i) => ({ '@type': 'ListItem', position: i + 1, url })) });
 // Qué tienda es más barata, entre los productos que están en 2 o más tiendas.
 function cheapestStores(list) {
   const multi = list.filter((p) => p.o.filter((o) => o.a).length > 1);
@@ -167,7 +169,7 @@ ${brands.length ? `<p class="chips">${brands.map(([b]) => `<a href="${brandSlug(
 ${cards.total > cards.shown ? `<p class="note">Mostrando ${cards.shown} de ${cards.total.toLocaleString('en-US')}. <a href="../#${c.id}">Ver todos con filtros en el comparador</a>.</p>` : ''}
 ${cs.n >= 3 ? `<h2>¿Qué tienda es más barata en ${esc(name)}?</h2><p class="lead">Entre los ${cs.n} ${esc(name)} que se venden en 2 o más tiendas:</p><table><thead><tr><th>Tienda</th><th>Más barata en</th><th class="h">Productos comparados</th></tr></thead><tbody>${cs.rows.slice(0, 12).map((r) => `<tr><td>${esc(storeName(r.s))}</td><td class="num">${r.wins} (${Math.round(100 * r.wins / cs.n)}%)</td><td class="num h">${r.present}</td></tr>`).join('')}</tbody></table>` : ''}
 ${faq(pairs)}`;
-  const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: title, url: `${SITE}/${c.id}/` }, crumbLd([['Inicio', `${SITE}/`], [c.name, `${SITE}/${c.id}/`]]), faqLd(pairs)] };
+  const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: title, url: `${SITE}/${c.id}/` }, itemListLd(cards.urls, c.name), crumbLd([['Inicio', `${SITE}/`], [c.name, `${SITE}/${c.id}/`]]), faqLd(pairs)] };
   await write(`${c.id}/`, page({ path: `${c.id}/`, title, desc, body, jsonld, depth: 1 }), '0.8');
 
   for (const [b, bl] of brands) {
@@ -183,7 +185,7 @@ ${faq(pairs)}`;
 <p class="lead">${bl.length} productos ${esc(b)} en ${bstores.length} tiendas (${esc(bstores.map(storeName).join(', '))}). Desde ${money(bmin)}.</p>
 <ul class="grid">${bcards.html}</ul>
 ${faq(bpairs)}`;
-    const bjson = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: t, url: `${SITE}/${c.id}/${brandSlug(b)}/` }, crumbLd([['Inicio', `${SITE}/`], [c.name, `${SITE}/${c.id}/`], [b, `${SITE}/${c.id}/${brandSlug(b)}/`]]), faqLd(bpairs)] };
+    const bjson = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: t, url: `${SITE}/${c.id}/${brandSlug(b)}/` }, itemListLd(bcards.urls, `${c.name} ${b}`), crumbLd([['Inicio', `${SITE}/`], [c.name, `${SITE}/${c.id}/`], [b, `${SITE}/${c.id}/${brandSlug(b)}/`]]), faqLd(bpairs)] };
     await write(`${c.id}/${brandSlug(b)}/`, page({ path: `${c.id}/${brandSlug(b)}/`, title: t, desc: d, body: bbody, jsonld: bjson, depth: 2 }), '0.7');
     brandPages.push(1);
   }

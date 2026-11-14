@@ -28,8 +28,41 @@ const RULES = [
   [/\bmotocicleta|\bmoto\b|cuatrimoto|\bscooter el/i, 'motos'],
 ];
 
+// ---- Computación y otros tipos de producto que se reconocen por la palabra con que empieza el nombre ----
+// Las tiendas nombran "Mouse Logitech M170", "Logitech Mouse M170" o "Kit de teclado y mouse": el tipo va en la
+// primera o segunda palabra. Así "Laptop HP 15 · 512GB SSD · teclado numérico" sigue siendo una laptop.
+const TYPE_RULES = [
+  // Componentes antes que almacenamiento ("Memoria RAM") y que cámaras/procesadores de alimentos.
+  [/memoria\s+(ram|ddr\d|sodimm|dimm)|memoria\b.*\bddr\d|desktop\s+\d+\s?gb\s+ddr\d|ram\s+ddr\d|tarjeta\s+(de\s+)?(video|gr[aá]fica|madre)|placa\s+madre|motherboard|tarjeta\s+madre|procesador\s+(intel|amd|core|ryzen)|fuente\s+de\s+(poder|alimentaci[oó]n)|disipador|enfriamiento\s+l[ií]quido|enfriador\s+(l[ií]quido|para\s+(cpu|procesador))|pasta\s+t[eé]rmica|(case|gabinete)\s+(gamer|atx|micro|mid|full|torre|para\s+pc)|ventilador(es)?\s+(para\s+)?(case|gabinete|pc|cpu)|tarjeta\s+de\s+captura/, 'componentes'],
+  [/(computadora|pc|cpu|equipo)\s+(de\s+)?(escritorio|desktop|all[\s-]?in[\s-]?one|aio|gamer|todo\s+en\s+uno)|all[\s-]?in[\s-]?one|imac\b|mini\s*pc|mac\s+mini|desktop(?!\s+\d+\s?gb)|torre\s+gamer/, 'computadoras'],
+  [/mouse|rat[oó]n|teclado|keyboard|webcam|c[aá]mara\s+web|mouse\s*pad|mousepad|alfombrilla|presentador|tableta\s+(gr[aá]fica|digitalizadora)|micr[oó]fono\s+(usb|gamer|para\s+pc|de\s+condensador|streaming)|lector\s+de\s+(huella|tarjetas|memorias)|hub\s+usb|docking/, 'perifericos'],
+  [/memoria\s+(usb|flash|micro\s*sd|sd\b|microsd)|usb\s+(flash|drive|\d+\s?gb)|flash\s*drive|pendrive|pen\s+drive|tarjeta\s+(de\s+memoria|micro\s*sd|sd\b)|micro\s*sd|disco\s+(duro|s[oó]lido|externo|interno|ssd|hdd)|ssd\b|hdd\b|nvme\b|unidad\s+(de\s+estado|ssd|externa)|almacenamiento\s+(externo|port[aá]til)|nas\b/, 'almacenamiento'],
+  [/router|enrutador|extensor\s+(de\s+)?(rango|se[ñn]al|red|wi-?fi|cobertura)|repetidor|access\s+point|punto\s+de\s+acceso|sistema\s+mesh|mesh\b|switch\s+(de\s+red|ethernet|gigabit|poe|\d+\s+puertos)|adaptador\s+(wi-?fi|de\s+red|usb\s+wi-?fi|bluetooth\s+usb|ethernet)|tarjeta\s+de\s+red|m[oó]dem/, 'redes'],
+  [/c[aá]mara(s)?\b|kit\s+de\s+(\d+\s+)?c[aá]maras|gopro|dash\s*cam|timbre\s+(inteligente|con\s+c[aá]mara|de\s+video|wi-?fi)|video\s*portero|dvr\b|nvr\b|instax|polaroid|dron(e)?\b|cerradura\s+inteligente/, 'camaras'],
+  [/silla\b.*\b(gamer|gaming|ergon[oó]mica|oficina|ejecutiva|semi\s*ejecutiva|de\s+espera|escritorio|computadora)|escritorio\s+(gamer|gaming|para\s+computadora|de\s+oficina|en\s+l|el[eé]ctrico)/, 'sillas'],
+  [/cargador(es)?|cable(s)?\b|power\s*bank|bater[ií]a\s+(port[aá]til|externa|magn[eé]tica)|base\s+de\s+carga|carga\s+inal[aá]mbrica|adaptador(es)?\b|convertidor\s+(usb|hdmi|tipo|vga)/, 'accesorios'],
+];
+// El tipo puede venir después de "Kit de", "Combo" o de una palabra (la marca): "Logitech Mouse M170".
+const PREFIX = /^\s*(?:(?:kit|combo|set|pack|paquete)\s+(?:de\s+)?)?(?:[\p{L}\d+&.'-]+\s+)?/u;
+const HEAD = TYPE_RULES.map(([re, cat]) => [new RegExp(`${PREFIX.source}(?:${re.source})`, 'iu'), cat]);
+// Fundas y juguetes no son el producto; un "teclado" de 61 teclas es un instrumento musical.
+const HEAD_NOT = /\b(funda|estuche|protector|mica|skin|repuesto|calcoman[ií]a|sticker|llavero|juguete|teclas|musical|piano)\b/i;
+
+// Clasificación por el tipo de producto con que empieza el nombre (computación, redes, cámaras, cargadores…).
+export function typeFromName(name) {
+  const n = String(name || '');
+  if (!n || HEAD_NOT.test(n)) return null;
+  return HEAD.find(([re]) => re.test(n))?.[1] || null;
+}
+
 export function catFromName(name) {
   const n = String(name || '');
-  if (!n || NOT.test(n)) return null;
+  if (!n) return null;
+  const t = typeFromName(n);
+  if (t) return t;
+  if (NOT.test(n)) return null;
   return RULES.find(([re]) => re.test(n))?.[1] || null;
 }
+
+// Para tiendas o secciones que solo venden tecnología, electro y hogar: lo que no tiene categoría va a "Otros".
+export const catOrOther = (name) => catFromName(name) || 'otros';

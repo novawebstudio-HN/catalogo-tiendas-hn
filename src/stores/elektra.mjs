@@ -12,6 +12,9 @@ const MAP = {
   100: 'impresoras', 103: 'monitores', 50: 'freidoras', 54: 'microondas', 33: 'licuadoras',
   19: 'audio', 69: 'refrigeradoras', 64: 'lavadoras', 58: 'estufas', 38: 'aires', 1: 'camas', 122: 'motos',
   47: 'name', 131: 'name', // Electrodomésticos y "Sin categoría": según el nombre
+  // Ramas completas (al final, para que ganen las específicas): lo demás va a "Otros" y se reclasifica por nombre
+  // al armar el catálogo (mouse, teclados, memorias, routers, cámaras…).
+  86: 'otros', 106: 'otros', 15: 'otros', 31: 'otros', 29: 'otros',
 };
 // Categorías amplias donde el nombre decide (audífonos dentro de audio, secadoras, etc.).
 const BY_NAME = new Set([19, 47, 64, 131]);

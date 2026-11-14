@@ -58,8 +58,9 @@ export async function scrapeSycom({ fetch, sleep = (ms) => new Promise((r) => se
   for (const p of list) {
     scanned++;
     p.name = stripGifts(p.name);
-    const cat = classify(p.name);
-    if (!cat || !p.price) continue;
+    // Toda la tienda es tecnología: lo que no tiene categoría propia (consumibles, UPS, soportes…) va a "Otros".
+    const cat = classify(p.name) || 'otros';
+    if (!p.price) continue;
     // El nombre viene como "Laptop HP 15 | Core i5 | 8GB | 512GB SSD | 15-FD0021LA": el último tramo suele ser el modelo.
     const parts = p.name.split('|').map((x) => x.trim()).filter(Boolean);
     const last = parts[parts.length - 1];

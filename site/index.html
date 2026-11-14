@@ -537,7 +537,7 @@ footer .wrap{padding-block:20px 90px}
   <div class="wrap">
     <p><span id="updated"></span></p>
     <p class="legal" data-nosnippet>Vitrina HN es un sitio independiente y no está afiliado a ninguna de las tiendas. Los precios son referenciales: el precio válido es el que muestra la tienda al comprar. Marcas y fotos pertenecen a sus dueños.</p>
-    <nav class="fcats" aria-label="Categorías"><a href="celulares/">Celulares</a> · <a href="laptops/">Laptops</a> · <a href="tablets/">Tablets</a> · <a href="televisores/">Televisores</a> · <a href="monitores/">Monitores</a> · <a href="impresoras/">Impresoras</a> · <a href="smartwatches/">Relojes inteligentes</a> · <a href="audifonos/">Audífonos</a> · <a href="audio/">Bocinas y audio</a> · <a href="consolas/">Consolas</a> · <a href="videojuegos/">Juegos y controles</a> · <a href="refrigeradoras/">Refrigeradoras</a> · <a href="lavadoras/">Lavadoras</a> · <a href="estufas/">Estufas</a> · <a href="microondas/">Microondas</a> · <a href="aires/">Aires acondicionados</a> · <a href="camas/">Camas</a> · <a href="freidoras/">Freidoras de aire</a> · <a href="licuadoras/">Licuadoras y cafeteras</a> · <a href="motos/">Motos</a> · <a href="accesorios/">Cargadores y cables</a></nav>
+    <nav class="fcats" aria-label="Categorías"><a href="celulares/">Celulares</a> · <a href="laptops/">Laptops</a> · <a href="tablets/">Tablets</a> · <a href="televisores/">Televisores</a> · <a href="monitores/">Monitores</a> · <a href="impresoras/">Impresoras</a> · <a href="smartwatches/">Relojes inteligentes</a> · <a href="audifonos/">Audífonos</a> · <a href="audio/">Bocinas y audio</a> · <a href="consolas/">Consolas</a> · <a href="videojuegos/">Juegos y controles</a> · <a href="refrigeradoras/">Refrigeradoras</a> · <a href="lavadoras/">Lavadoras</a> · <a href="estufas/">Estufas</a> · <a href="microondas/">Microondas</a> · <a href="aires/">Aires acondicionados</a> · <a href="camas/">Camas</a> · <a href="freidoras/">Freidoras de aire</a> · <a href="licuadoras/">Licuadoras y cafeteras</a> · <a href="motos/">Motos</a> · <a href="accesorios/">Cargadores y cables</a> · <a href="computadoras/">Computadoras de escritorio</a> · <a href="perifericos/">Mouse y teclados</a> · <a href="almacenamiento/">Memorias USB y discos</a> · <a href="componentes/">Componentes de PC</a> · <a href="redes/">Routers</a> · <a href="camaras/">Cámaras y seguridad</a> · <a href="sillas/">Sillas de oficina y gamer</a></nav>
     <p class="flinks"><a href="mas-barato/">¿Dónde está más barato?</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="aviso-legal.html#contacto">Contacto</a> · <a href="mailto:info@vitrina.hn">info@vitrina.hn</a></p>
   </div>
 </footer>
@@ -645,6 +645,17 @@ footer .wrap{padding-block:20px 90px}
     ],
     camas: [{ id:'size', label:'Tamaño', fn:pick([[/king/,'King'],[/queen/,'Queen'],[/matrimonial|full/,'Matrimonial'],[/individual|twin|imperial|semi/,'Individual']]), order:['Individual','Matrimonial','Queen','King'] }],
     licuadoras: [{ id:'tipo', label:'Tipo', fn:pick([[/cafetera|espresso|percolador|cafe/,'Cafeteras'],[/batidora/,'Batidoras'],[/procesador|extractor/,'Procesadores y extractores'],[/licuadora|blender|nutribullet/,'Licuadoras']]), order:['Licuadoras','Cafeteras','Batidoras','Procesadores y extractores'] }],
+    perifericos: [
+      { id:'tipo', label:'Tipo', fn:pick([[/combo|kit|teclado y mouse|mouse y teclado/,'Combos teclado y mouse'],[/teclado|keyboard/,'Teclados'],[/webcam|camara web/,'Webcams'],[/mouse ?pad|mousepad|alfombrilla|almohadilla/,'Mouse pads'],[/microfono/,'Micrófonos'],[/mouse|raton/,'Mouse'],[/./,'Otros']]), order:['Mouse','Teclados','Combos teclado y mouse','Webcams','Mouse pads','Micrófonos','Otros'] },
+      { id:'con', label:'Conexión', fn:pick([[/inalambric|wireless|bluetooth|2\.4 ?g|\bbt\b/,'Inalámbricos'],[/alambric|usb|cable/,'Con cable']]), order:['Inalámbricos','Con cable'] },
+    ],
+    almacenamiento: [
+      { id:'tipo', label:'Tipo', fn:pick([[/ssd|solido|nvme|m\.2/,'SSD'],[/disco|hdd/,'Discos duros'],[/micro ?sd|tarjeta|\bsd\b/,'Tarjetas de memoria'],[/usb|flash|pendrive|memoria/,'Memorias USB']]), order:['Memorias USB','Tarjetas de memoria','SSD','Discos duros'] },
+      { id:'cap', label:'Capacidad', fn:(n)=>{ const m=[...n.matchAll(/(\d+)\s?(gb|tb)\b/g)].map(x=>Number(x[1])*(x[2]==='tb'?1024:1)); if(!m.length) return null; const v=Math.max(...m); return v<=64?'64 GB o menos':v<=256?'128 a 256 GB':v<512?'Hasta 500 GB':v<=1024?'512 GB a 1 TB':'Más de 1 TB'; }, order:['64 GB o menos','128 a 256 GB','Hasta 500 GB','512 GB a 1 TB','Más de 1 TB'] },
+    ],
+    componentes: [{ id:'tipo', label:'Tipo', fn:pick([[/tarjeta (de )?(video|grafica)|geforce|rtx|radeon|\bgpu\b/,'Tarjetas de video'],[/procesador|ryzen|core i\d|intel core/,'Procesadores'],[/memoria ram|ddr\d|\bram\b|sodimm/,'Memoria RAM'],[/fuente/,'Fuentes de poder'],[/madre|motherboard/,'Tarjetas madre'],[/case|gabinete/,'Cases'],[/disipador|enfriamiento|enfriador|ventilador|pasta/,'Enfriamiento'],[/./,'Otros']]), order:['Tarjetas de video','Procesadores','Memoria RAM','Tarjetas madre','Fuentes de poder','Cases','Enfriamiento','Otros'] }],
+    redes: [{ id:'tipo', label:'Tipo', fn:pick([[/extensor|repetidor|mesh/,'Extensores y mesh'],[/adaptador|tarjeta de red/,'Adaptadores'],[/switch/,'Switches'],[/router|enrutador|modem|access point|punto de acceso/,'Routers']]), order:['Routers','Extensores y mesh','Adaptadores','Switches'] }],
+    camaras: [{ id:'tipo', label:'Tipo', fn:pick([[/dron/,'Drones'],[/accion|gopro|deportiva/,'Cámaras de acción'],[/timbre|portero|cerradura/,'Timbres y cerraduras'],[/seguridad|vigilancia|\bip\b|wi-?fi|domo|dvr|nvr|kit/,'Seguridad'],[/./,'Fotografía']]), order:['Seguridad','Timbres y cerraduras','Cámaras de acción','Drones','Fotografía'] }],
     motos: [
       { id:'cc', label:'Cilindraje', fn:cc, order:['Hasta 125 cc','126 a 200 cc','Más de 200 cc'] },
       { id:'tipo', label:'Tipo', fn:pick([[/cuatrimoto|atv/,'Cuatrimotos'],[/mototaxi|torito/,'Mototaxis'],[/scooter|motoneta|automatic/,'Scooters'],[/doble proposito|enduro|todo terreno/,'Doble propósito'],[/deportiv|sport/,'Deportivas'],[/./,'Trabajo y ciudad']]), order:['Trabajo y ciudad','Scooters','Deportivas','Doble propósito','Cuatrimotos','Mototaxis'] },
@@ -679,6 +690,11 @@ footer .wrap{padding-block:20px 90px}
     bocina:['bocina','parlante','speaker','altavoz'], parlante:['parlante','bocina','speaker'], speaker:['speaker','bocina','parlante'],
     airfryer:['airfryer','freidora','air fryer'], fryer:['freidora','air fryer'], freidora:['freidora'], impresora:['impresora','multifuncional'], printer:['impresora'],
     cargador:['cargador','carga'], powerbank:['power bank','powerbank','bateria'], licuadora:['licuadora','blender'], cafetera:['cafetera','espresso'],
+    mouse:['mouse','raton'], raton:['raton','mouse'], teclado:['teclado','keyboard'], keyboard:['keyboard','teclado'], webcam:['webcam','camara web'],
+    pendrive:['memoria usb','usb','flash'], memoria:['memoria','micro sd','usb'], ssd:['ssd','solido'], disco:['disco','ssd','hdd'],
+    router:['router','enrutador'], wifi:['wifi','wi-fi'], extensor:['extensor','repetidor','mesh'], repetidor:['repetidor','extensor'],
+    gpu:['tarjeta de video','geforce','rtx','radeon'], grafica:['grafica','tarjeta de video','geforce','rtx','radeon'], procesador:['procesador','ryzen','intel core'],
+    camara:['camara','webcam'], dron:['dron','drone'], silla:['silla'], gamer:['gamer','gaming'], gaming:['gaming','gamer'], pc:['pc','computadora'],
     colchon:['colchon','cama'], cama:['cama','colchon'], estufa:['estufa','cocina'], cocina:['cocina','estufa'], control:['control','mando'],
   };
   const QSTOP = new Set(['de','del','para','con','el','la','los','las','y','en','un','una','que','por','mas','barato','barata','precio','precios','pulgadas','pulg','pies','btu','marca']);
@@ -991,7 +1007,7 @@ footer .wrap{padding-block:20px 90px}
   const HOME_CATS = [
     ['celulares','Lo más buscado','Celulares'], ['televisores','','TV'], ['laptops','','Laptops'], ['tablets','','Tablets'],
     ['audifonos','','Audífonos'], ['smartwatches','','Relojes'], ['consolas','','Consolas'], ['refrigeradoras','','Refris'],
-    ['lavadoras','','Lavadoras'], ['aires','','Aires'], ['motos','','Motos'],
+    ['lavadoras','','Lavadoras'], ['aires','','Aires'], ['motos','','Motos'], ['perifericos','','Mouse y teclados'], ['almacenamiento','','Memorias y discos'],
   ];
   let homeHtml = '';
   function buildHome(){

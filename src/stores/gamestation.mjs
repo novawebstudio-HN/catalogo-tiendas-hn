@@ -64,7 +64,7 @@ export async function scrapeGameStation({ fetch, sleep = (ms) => new Promise((r)
         if (defCat === 'consolas' || defCat === 'videojuegos') {
           if (CONSOLE_RE.test(p.name) && !/lector|estante|soporte|base|funda|estuche|cargador|cable/i.test(p.name)) cat = 'consolas';
           else if (/games|juegos/.test(path) || GAMEGEAR_RE.test(p.name)) cat = 'videojuegos';
-          else continue; // memorias, cables, bases y otros accesorios menores
+          else cat = 'otros'; // memorias, cables, bases y otros accesorios: build.mjs los reclasifica por nombre
         }
         out.push({
           store: 'gamestation', cat, brand: brandFromName(p.name), name: p.name,
