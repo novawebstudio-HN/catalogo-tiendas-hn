@@ -4,6 +4,7 @@
 // cada producto del sitemap que no apareció en ellas.
 import { brandFromName } from './unicomer.mjs';
 import { htmlToText } from './acosa.mjs';
+import { typeFromName } from '../classify.mjs';
 
 const SITE = 'https://www.elgallomasgallo.com.hn';
 const SITEMAP = `${SITE}/media/sitemap_tienda_el_gallo_hn-urls.xml`;
@@ -30,7 +31,7 @@ const RULES = [
   [/motocicleta|cuatrimoto|^moto-/, 'motos'],
   [/^(set-)?cama(-|$)|colchon|set-de-cama|box-spring/, 'camas'],
 ];
-const classify = (slug) => RULES.find(([re]) => re.test(slug))?.[1] || '';
+const classify = (slug) => RULES.find(([re]) => re.test(slug))?.[1] || typeFromName(slug.replace(/-/g, ' ')) || '';
 const RELEVANT_CAT_PATH = /celulares|tablets|computadoras|smartwatch|audio|tv-y-entretenimiento|zona-gamer|refrigeradoras|lavadoras|estufas|hornos|aires|camas-y-colchones|freidoras|licuadoras|cafeteras|motos/;
 
 const lds = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

@@ -7,7 +7,7 @@ const BASE = 'https://www.walmart.com.hn';
 const MAP = [
   // Celulares: la tienda mezcla teléfonos (a veces sin la palabra "celular": "Samsung A57 8gb 256gb"), relojes y accesorios.
   ['/13/106/', [['smartwatches', /smartwatch|reloj|smart ?band|\bwatch\b/i], ['accesorios', /cargador|cable|power ?bank|bater[ií]a|adaptador/i],
-    [null, /tr[ií]pode|micr[oó]fono|organizador|\bkit\b|cocina|aud[ií]fono|selfie|\baro\b|\bluz\b|l[aá]piz|memoria|funda|protector|mica|soporte|vidrio|estuche|\bcase\b|palo|lente|ventilador|parlante|bocina|teclado|mouse/i], ['celulares']]],
+    [null, /recarga|tiempo aire|tr[ií]pode|micr[oó]fono|organizador|\bkit\b|cocina|aud[ií]fono|selfie|\baro\b|\bluz\b|l[aá]piz|memoria|funda|protector|mica|soporte|vidrio|estuche|\bcase\b|palo|lente|ventilador|parlante|bocina|teclado|mouse/i], ['celulares']]],
   ['/13/109/516/', [['laptops']]],
   ['/13/109/519/', [['tablets']]], ['/13/109/831/', [['tablets']]], ['/13/109/832/', [['tablets']]], ['/13/109/935/', [['tablets']]], ['/13/109/936/', [['tablets']]],
   ['/13/109/518/', [['impresoras', /impresora|multifuncional/i]]],
@@ -32,6 +32,10 @@ const MAP = [
   ['/13/112/540/', [['licuadoras', /licuadora|batidora/i]]],
   ['/13/112/541/', [['licuadoras', /cafetera|espresso/i]]],
   ['/13/112/539/', [['licuadoras', /procesador|extractor de jugo/i]]],
+  // El resto de Electrónica (solo /13/: nada de súper ni comida) va a "Otros" y build.mjs lo reclasifica por nombre
+  // (mouse, teclados, memorias, cámaras de seguridad, cargadores…). Recargas, películas y tarjetas de regalo no.
+  ...['/13/106/', '/13/107/', '/13/108/', '/13/109/', '/13/110/', '/13/111/', '/13/112/', '/13/838/', '/13/841/', '/13/942/', '/13/945/']
+    .map((path) => [path, [[null, /recarga|tarjeta de regalo|gift ?card|pel[ií]cula|blu-?ray|\bdvd\b|tiempo aire/i], ['otros']]]),
 ];
 
 export async function scrapeWalmart({ fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {

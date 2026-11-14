@@ -1,6 +1,7 @@
 // Normaliza los productos crudos de todas las tiendas y agrupa los que son el mismo modelo.
 import { createHash } from 'node:crypto';
-import { CATEGORIES, STORES, ACCESSORY_RE, CHARGER_RE, minPrice } from './taxonomy.mjs';
+import { CATEGORIES, STORES, ACCESSORY_RE, CHARGER_RE, PRECISE_CATS, minPrice } from './taxonomy.mjs';
+import { typeFromName, catFromName } from './classify.mjs';
 import { displayName, brandFromName, phoneKey, canonicalBrand } from './names.mjs';
 
 const STORE_ORDER = Object.keys(STORES);
@@ -105,6 +106,7 @@ function linked(a, b) {
   if (a.gk && a.gk === b.gk) return true;
   if (a.ck && a.ck === b.ck && !a.ck.includes('bundle?')) return true;
   if (a.nk && a.nk === b.nk) return true;
+  if (a.sk && a.sk === b.sk) return true;
   const fa = a.full || a.cores, fb = b.full || b.cores;
   return fa.some((x) => fb.includes(x));
 }
@@ -172,13 +174,17 @@ const COLOR_NAMES = {
   dorado: 'Dorado', dorada: 'Dorado', oro: 'Dorado', gold: 'Dorado', gld: 'Dorado', champagne: 'Champagne', bronce: 'Bronce', cobre: 'Cobre',
   amarillo: 'Amarillo', amarilla: 'Amarillo', yellow: 'Amarillo', naranja: 'Naranja', orange: 'Naranja',
   cafe: 'Café', beige: 'Beige', crema: 'Crema', cream: 'Crema', arena: 'Arena', sand: 'Arena', turquesa: 'Turquesa', aqua: 'Aqua', cyan: 'Celeste',
-  titanio: 'Titanio', titanium: 'Titanio', camuflaje: 'Camuflaje', camouflaje: 'Camuflaje', camo: 'Camuflaje',
+  titanio: 'Titanio', titanium: 'Titanio', camuflaje: 'Camuflaje', camouflaje: 'Camuflaje', camo: 'Camuflaje', carbon: 'Grafito',
   midnight: 'Medianoche', starlight: 'Blanco estelar', cosmic: 'Cósmico', galactic: 'Galáctico', sterling: 'Plata', neon: 'Neón',
   inox: 'Acero inoxidable', inoxidable: 'Acero inoxidable', acero: 'Acero inoxidable',
 };
 // Códigos de tienda o de fábrica (SM-A175FZKD, DC16255) cambian con el color y no separan productos; los nombres de
 // modelo cortos (magic7, iphone17, note14, s25) sí: Magic7 y Magic6 son teléfonos distintos.
-const MODELISH = (t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 6 && !/^[a-z]{3,}\d{1,2}[a-z]?$/.test(t);
+// Se ignoran solo los códigos largos (8+ caracteres: SM-A175FZKD, 15-FD0021LA) y los números de parte de Apple
+// (MEH34AM, MWW53AM, MDE44LL), que cambian con el color o la capacidad. Los nombres de modelo de hasta 7 caracteres
+// (Tune710 y Tune660NC, FZX200 y FZ150A, DC16255 y DC15255) sí separan productos.
+const APPLE_PART = /^m[a-z0-9]{4}(ll|am|be|e|ae|la|lz|ci|cl)$/;
+const MODELISH = (t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 6 && !/^[a-z]{3,}\d{1,2}[a-z]?$/.test(t) && (t.length >= 8 || APPLE_PART.test(t));
 // Colores de dos palabras en los nombres normalizados ("Blanco estelar", "Azul marino") se tratan como uno.
 const MULTI_COLOR = [[/blanco estelar/g, 'starlight'], [/azul marino/g, 'marino'], [/azul cobalto/g, 'cobalt'], [/verde azulado/g, 'teal'], [/verde oliva/g, 'olive'], [/verde salvia/g, 'sage'], [/rojo volcanico/g, 'volcanic'], [/acero inoxidable/g, 'inox']];
 // "iPhone 17PROMAX" o "17Pro" se leen como "17 pro max" / "17 pro".
@@ -190,9 +196,20 @@ export function colorFamily(p) {
   for (const t of toks) { if (COLOR_NAMES[t]) { if (!colors.includes(COLOR_NAMES[t])) colors.push(COLOR_NAMES[t]); } else if (!MODELISH(t)) rest.push(t); }
   return { key: `${p.c}|${brandKey(p.b)}|${rest.join(' ')}`, color: colors.join(' / ') };
 }
+const gbSig = (n) => [...String(n).matchAll(/(\d+)\s?(gb|tb)\b/gi)].map((m) => `${m[1]}${m[2].toLowerCase()}`).sort().join(',');
+// Computación y accesorios: el modelo corto que dice el nombre (Logitech M170, K380S, C920E, Tapo C200). Las tiendas
+// escriben el resto del nombre distinto, y los números de parte (910-004800) cambian con el color. No cuentan las clases de
+// velocidad o de conector (AC1200, AX1800, DDR4, USB3, RTX…): muchos productos distintos las comparten.
+const SHORT_MODEL_CATS = new Set(['perifericos', 'almacenamiento', 'redes', 'camaras', 'componentes', 'accesorios', 'sillas', 'audifonos', 'audio', 'smartwatches']);
+const NOT_MODEL = /^(ax|ac|ad|be|n|ddr|lpddr|gddr|usb|gen|pcie|cat|rtx|gtx|rx|lga|am|fm|hdmi|dp|ip|cl|class|tb|type|tipo|ps|xbox|wifi|wi|bt|rgb|fhd|qhd|uhd|hd|uhs|sd|ssd|ce|fi|mx|uhs)\d{1,3}$|^(ax|ac|be)\d{3,5}$|^(ddr|gddr|lpddr|pcie|usb|gen|cat|lga|am)\d/;
+export function shortModel(name) {
+  const toks = deaccent(name).toLowerCase().split(/[\s/|·,()+]+/).map((t) => t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '').replace(/-/g, ''));
+  return toks.find((t) => /^[a-z]{1,4}\d{2,5}[a-z]{0,3}$/.test(t) && !NOT_MODEL.test(t)) || '';
+}
+
 // Celulares, tablets y laptops: el mismo modelo en distintos colores y capacidades (almacenamiento y RAM)
 // se muestra en una sola tarjeta con selector. La clave es el nombre sin color ni capacidades.
-const VARIANT_CATS = new Set(['celulares', 'tablets', 'laptops']);
+const VARIANT_CATS = new Set(['celulares', 'tablets', 'laptops', 'computadoras']);
 const fmtGB = (n) => (n >= 1024 ? `${n / 1024} TB` : `${n} GB`);
 export function variantFamily(p) {
   const toks = colorToks(p.n).split(/[^a-z0-9+]+/).filter(Boolean);
@@ -291,16 +308,27 @@ export function clean(items) {
     if (p.cat === 'consolas' && !/\bconsola\b/i.test(name) && (GAME_GEAR.test(name) || (p.price < 4000 && !CONSOLE_NAME.test(name)))) p.cat = 'videojuegos';
     // Baterías portátiles y power banks que algunas tiendas ponen en celulares o audio.
     if (['celulares', 'tablets', 'audio', 'audifonos', 'smartwatches'].includes(p.cat) && /^\s*(bater[ií]a|power ?bank|cargador)\b/i.test(name)) p.cat = 'accesorios';
-    // Accesorios: los cargadores y cables pasan a su categoría; el resto (fundas, micas…) se descarta.
+    // Lo que no es de la categoría donde la tienda lo puso no se pierde: pasa a la categoría que dice su nombre
+    // (un mouse dentro de "laptops" va a "Mouse, teclados y webcams") o, si no tiene una, a "Otros".
+    // El tipo de producto con que empieza el nombre manda sobre la sección donde la tienda lo puso
+    // ("Mouse gamer" en Accesorios Gaming, "Disco duro externo para PS5" en Juegos, "Cable HDMI" en Televisores).
+    const type = typeFromName(p.name);
+    if (type) p.cat = type;
+    // "Otros" que manda la tienda (secciones de tecnología y electro sin categoría propia): se reclasifica por nombre.
+    else if (p.cat === 'otros') p.cat = catFromName(p.name) || 'otros';
+    const elsewhere = () => { const c = typeFromName(p.name) || catFromName(p.name); return c && c !== p.cat ? c : 'otros'; };
+    // Accesorios: los cargadores y cables se quedan; el resto (fundas, micas, mouse…) va a su categoría o a "Otros".
     if (p.cat === 'accesorios') {
-      if (!CHARGER_RE.test(name) || /funda|estuche|protector|mica|vidrio|case\b|soporte|holder/i.test(name)) continue;
-    } else if (ACCESSORY_RE.test(name)) {
+      if (!CHARGER_RE.test(name) || /funda|estuche|protector|mica|vidrio|case\b|soporte|holder/i.test(name)) p.cat = elsewhere();
+    } else if (!PRECISE_CATS.has(p.cat) && ACCESSORY_RE.test(name)) {
       if (['celulares', 'tablets', 'laptops', 'smartwatches'].includes(p.cat) && CHARGER_RE.test(name) && !/funda|estuche|protector|mica|vidrio|case\b/i.test(name)) p.cat = 'accesorios';
-      else continue;
+      else p.cat = elsewhere();
     }
-    if (DROP_BY_CAT[p.cat]?.test(name)) continue;
+    if (DROP_BY_CAT[p.cat]?.test(name)) p.cat = elsewhere();
     // Combos de dos productos (estufa + lavadora, etc.) no se comparan con un producto suelto.
-    if (/\bcombo\b/i.test(name) && /\+/.test(name) && p.cat !== 'consolas') continue;
+    if (/\bcombo\b/i.test(name) && /\+/.test(name) && !['consolas', 'perifericos'].includes(p.cat)) p.cat = 'otros';
+    // Más barato que lo normal en su categoría: casi siempre es un accesorio de ese producto.
+    if (p.price < minPrice(p.cat)) p.cat = elsewhere();
     if (p.price < minPrice(p.cat)) continue;
     let brand = titleBrand(p.brand);
     const nb = brandFromName(p.name);
@@ -308,13 +336,20 @@ export function clean(items) {
     // Consolas, juegos y controles: la marca sale de la plataforma si la tienda no la dice.
     if (!brand && ['consolas', 'videojuegos'].includes(p.cat)) brand = /switch|nintendo|joy-?con|amiibo/i.test(name) ? 'Nintendo' : /ps5|ps4|playstation|dualsense|dualshock/i.test(name) ? 'Sony' : /xbox/i.test(name) ? 'Xbox' : '';
     if (!brand) {
-      const first = String(p.name).split(/\s+/).find((w) => /^[A-Z][A-Za-z]+$/.test(w) && w.length > 2 && !/^(Cama|Colchon|Colchón|Televisor|Refrigeradora|Lavadora|Estufa|Aire|Bocina|Horno|Microondas|Freidora|Celular|Laptop|Tablet|Consola|Secadora|Congelador|Minicomponente|Individual|Matrimonial|Queen|King|Juego|Control|Cargador|Cable|Monitor|Impresora|Licuadora|Cafetera|Batidora|Motocicleta|Moto|Reloj|Smartwatch|Audifonos|Audífonos|Parlante|Switch|Xbox|Memoria|Adaptador|Power|Joycon|JoyCon|Choose|Pack|Bundle|Edition|Edicion|Edición)$/i.test(w));
+      const first = String(p.name).split(/\s+/).find((w) => /^[A-Z][A-Za-z]+$/.test(w) && w.length > 2 && !/^(Cama|Colchon|Colchón|Televisor|Refrigeradora|Lavadora|Estufa|Aire|Bocina|Horno|Microondas|Freidora|Celular|Laptop|Tablet|Consola|Secadora|Congelador|Minicomponente|Individual|Matrimonial|Queen|King|Juego|Control|Cargador|Cable|Monitor|Impresora|Licuadora|Cafetera|Batidora|Motocicleta|Moto|Reloj|Smartwatch|Audifonos|Audífonos|Parlante|Switch|Xbox|Memoria|Adaptador|Power|Joycon|JoyCon|Choose|Pack|Bundle|Edition|Edicion|Edición|Mouse|Teclado|Webcam|Router|Extensor|Disco|Tarjeta|Fuente|Procesador|Silla|Escritorio|Camara|Cámara|Kit|Combo|Docking|Access|Drone|Dron|Inalambrico|Inalámbrico|Alambrico|Alámbrico|Usb|Gamer|Gaming)$/i.test(w));
       brand = first && p.cat !== 'videojuegos' ? titleBrand(first) : '';
     }
     const models = modelCandidates(p);
-    out.push({ ...p, brand, bk: brandKey(brand), models, cores: cores(models), barcode: (p.barcode || '').replace(/^0+/, ''), gk: p.cat === 'videojuegos' ? gameKey(p.name) : '', ck: p.cat === 'consolas' ? consoleKey(p.name) : '', nk: ['celulares', 'tablets'].includes(p.cat) ? phoneKey(p.name, brand, p.cat) : '' });
+    out.push({ ...p, brand, bk: brandKey(brand), models, cores: cores(models), barcode: (p.barcode || '').replace(/^0+/, ''), gk: p.cat === 'videojuegos' ? gameKey(p.name) : '', ck: p.cat === 'consolas' ? consoleKey(p.name) : '', nk: ['celulares', 'tablets'].includes(p.cat) ? phoneKey(p.name, brand, p.cat) : '', sk: shortKey(p.cat, brand, p.name) });
   }
   return out;
+}
+
+// Mismo producto de computación o accesorio: categoría + marca + modelo corto + color principal.
+function shortKey(cat, brand, name) {
+  if (!SHORT_MODEL_CATS.has(cat) || !brand) return '';
+  const m = shortModel(name);
+  return m ? `${cat}|${brandKey(brand)}|${m}|${String(SURTIDO.test(name) ? '' : colorOfText(name))}` : '';
 }
 
 // Nombre uniforme: el primero que se pueda armar con la estructura de la categoría; si no, el original limpio.
@@ -330,6 +365,39 @@ function bestName(ps) {
 }
 
 const IMG_RANK = ['jetstereo', 'walmart', 'elektra', 'curacao', 'radioshack', 'tropigas', 'ladylee', 'gallo', 'acosa', 'sycom', 'gamestation', 'diunsa'];
+
+// ---- Fotos ----
+// Color que dice el nombre (o el archivo de la foto) de una oferta: "Negro", "Azul"… o '' si no dice.
+// "Surtido"/"vari" (color a elegir en la tienda) cuenta como que no dice.
+const SURTIDO = /\b(surtido|surtida|vari|variado|assorted|varios colores)\b/i;
+// "red" (Cable de red), "bk" y "wh" son demasiado ambiguos sueltos en un nombre o en un archivo.
+const AMBIGUOUS_COLOR = new Set(['red', 'bk', 'wh']);
+export const colorOfText = (text) => {
+  for (const t of colorToks(String(text || '').replace(/[_-]+/g, ' ')).split(/[^a-z0-9]+/)) if (COLOR_NAMES[t] && !AMBIGUOUS_COLOR.has(t)) return COLOR_NAMES[t];
+  return '';
+};
+const mainColor = (c) => String(c || '').split(' / ')[0];
+// Galería de un producto: las fotos de UNA tienda (su foto principal y sus fotos extra), así no se repite la misma foto
+// que publican varias tiendas con otro nombre de archivo. Si el producto es de un color, se usa la tienda cuyo nombre
+// dice ese color, y se quitan las fotos cuyo archivo dice otro color. Devuelve { g: galería, ii: candidatas para la
+// miniatura (la galería primero y después la foto principal de las demás tiendas, por si la primera no descarga) }.
+export function pickPics(ps, color = '') {
+  const want = mainColor(color);
+  const fileColor = (u) => colorOfText(decodeURIComponent(String(u).split('/').pop().split('?')[0]).replace(/\.\w+$/, ''));
+  const okPic = (u) => !want || !fileColor(u) || fileColor(u) === want;
+  const rank = (p) => {
+    const c = SURTIDO.test(p.name) ? '' : colorOfText(p.name);
+    // Primero las ofertas del color correcto, después las que no dicen color y al final las de otro color.
+    const colorScore = !want ? 0 : c === want ? 0 : !c ? 1 : 2;
+    return colorScore * 100 + (SURTIDO.test(p.name) ? 50 : 0) + Math.max(0, IMG_RANK.indexOf(p.store));
+  };
+  const byImg = [...ps].filter((p) => p.img).sort((a, b) => rank(a) - rank(b));
+  const first = byImg.find((p) => okPic(p.img)) || byImg[0];
+  if (!first) return { g: [], ii: [] };
+  const g = [...new Set([first.img, ...(first.alts || [])].filter((u) => u && (u === first.img || okPic(u))))].slice(0, 8);
+  const ii = [...new Set([...g, ...byImg.filter((p) => p !== first && okPic(p.img)).map((p) => p.img)])].slice(0, 8);
+  return { g, ii };
+}
 
 export function group(items) {
   const parent = items.map((_, i) => i);
@@ -360,6 +428,7 @@ export function group(items) {
     for (const i of idxs) if (items[i].gk) (buckets[`g:${items[i].gk}`] ||= []).push(i);
     for (const i of idxs) if (items[i].ck && !items[i].ck.includes('bundle?')) (buckets[`c:${items[i].ck}`] ||= []).push(i);
     for (const i of idxs) if (items[i].nk) (buckets[`n:${items[i].nk}`] ||= []).push(i);
+    for (const i of idxs) if (items[i].sk) (buckets[`s:${items[i].sk}`] ||= []).push(i);
     for (const arr of Object.values(buckets)) {
       for (let x = 0; x < arr.length; x++) for (let y = x + 1; y < arr.length; y++) {
         if (linked(items[arr[x]], items[arr[y]])) union(arr[x], arr[y]);
@@ -416,8 +485,7 @@ export function group(items) {
     // Fotos candidatas de todas las tiendas del grupo; thumbs.mjs usa la primera que funcione.
     // Se prefieren las fotos de las tiendas que suelen usar la foto oficial del color correcto; Diunsa a veces
     // repite una foto genérica o de otro modelo para todos los colores.
-    const byImg = [...ps].sort((a, b) => IMG_RANK.indexOf(a.store) - IMG_RANK.indexOf(b.store));
-    const pics = [...new Set(byImg.flatMap((p) => [p.img, ...(p.alts || [])]).filter(Boolean))].slice(0, 8);
+    const { g: gallery, ii: pics } = pickPics(ps);
     // Modelo a mostrar: el código completo más repetido entre las tiendas (sin sufijo de región).
     const freq = {};
     for (const p of ps) for (const c of new Set((p.full || p.cores).map((c) => c.replace(REGION_SUFFIX, '')))) freq[c] = (freq[c] || 0) + 1;
@@ -438,7 +506,8 @@ export function group(items) {
       c: ps[0].cat, b: ps.find((p) => p.brand)?.brand || '', n: bestName(ps), on: [...new Set(ps.map((p) => p.name.replace(/\s+/g, ' ').trim()))].join(' | ').slice(0, 180),
       m: model, i: pics[0] || '', ii: pics, o: offers,
     };
-    Object.defineProperty(product, 'det', { value: { d: desc, s: specs, g: pics }, enumerable: false });
+    Object.defineProperty(product, 'det', { value: { d: desc, s: specs, g: gallery }, enumerable: false });
+    Object.defineProperty(product, 'members', { value: ps, enumerable: false });
     return product;
   });
 }
@@ -512,6 +581,10 @@ export function buildCatalog(rawByStore, status) {
   const merged = new Set();
   for (const p of products) {
     const f = VARIANT_CATS.has(p.c) ? variantFamily(p) : { ...colorFamily(p), cap: '', storage: 0, ram: 0 };
+    // Computación y accesorios: los colores de un mismo modelo corto (M170 Negro, Azul, Rojo) son una sola tarjeta
+    // aunque cada tienda escriba el nombre distinto.
+    const sm = SHORT_MODEL_CATS.has(p.c) && p.b && shortModel(p.n);
+    if (sm) f.key = `${p.c}|${brandKey(p.b)}|${sm}`;
     if (f.color || f.cap) (fam[f.key] ||= []).push([p, f]);
   }
   for (const [key, list0] of Object.entries(fam)) {
@@ -522,7 +595,8 @@ export function buildCatalog(rawByStore, status) {
     // Si son de tiendas distintas, las ofertas del otro se suman al que se queda (así no queda una tarjeta suelta).
     const best = new Map();
     for (const e of list) {
-      const k = `${e[1].storage}|${e[1].color}`; const price = Math.min(...e[0].o.map((o) => o.p));
+      // Las capacidades que dice el nombre (64GB, 8GB…) también cuentan: dos memorias de distinta capacidad no se juntan.
+      const k = `${e[1].storage}|${e[1].color}|${gbSig(e[0].n)}`; const price = Math.min(...e[0].o.map((o) => o.p));
       const cur = best.get(k);
       if (!cur) { best.set(k, [e, price]); continue; }
       const [keep, drop] = price < cur[1] ? [e, cur[0]] : [cur[0], e];
@@ -538,11 +612,33 @@ export function buildCatalog(rawByStore, status) {
     list = list.filter(([p, f]) => f.color || !list.some(([q, g]) => g.color && g.storage === f.storage && [...storesOf(p)].some((s) => storesOf(q).has(s))));
     if (list.some(([, f]) => f.color)) for (const e of list) if (!e[1].color) e[1] = { ...e[1], color: 'Color a elegir' };
     if (list.length < 2) continue;
+    // Si quedan dos integrantes con el mismo color y capacidad (difieren en algo que el nombre no deja leer), no es una
+    // familia segura: cada uno queda en su propia tarjeta.
+    if (new Set(list.map(([, f]) => `${f.cap}|${f.color}`)).size < list.length) continue;
     const withCap = list.every(([, f]) => f.cap);
     const prices = list.map(([p]) => Math.min(...p.o.map((o) => o.p)));
-    if (Math.max(...prices) / Math.min(...prices) > (withCap ? 3 : 1.3)) continue;
+    // Con modelo corto (M170, K380S) es seguro que es el mismo producto: se acepta más diferencia de precio entre tiendas.
+    const sameModel = SHORT_MODEL_CATS.has(list[0][0].c) && key.split('|').length === 3;
+    if (Math.max(...prices) / Math.min(...prices) > (withCap ? 3 : sameModel ? 2.5 : 1.3)) continue;
     const v = createHash('sha1').update(key).digest('hex').slice(0, 10);
     for (const [p, f] of list) { p.v = v; p.cl = f.color; if (f.cap) { p.cp = f.cap; p.cs = f.storage * 1000 + f.ram; } }
+    // Fotos del color de cada integrante: al cambiar de color en la tarjeta, la foto tiene que ser de ese color.
+    for (const [p] of list) {
+      if (!p.members || !p.cl || p.cl === 'Color a elegir') continue;
+      const { g, ii } = pickPics(p.members, p.cl);
+      if (ii.length) { p.det.g = g; p.ii = ii; p.i = ii[0]; }
+    }
+    // Dos colores con la misma foto principal (una tienda repite la foto de un color para todos): el que tenga otra
+    // foto propia la usa primero.
+    const usedBy = new Map();
+    for (const [p] of list) if (p.i) (usedBy.get(p.i) || usedBy.set(p.i, []).get(p.i)).push(p);
+    for (const ps of usedBy.values()) {
+      if (new Set(ps.map((p) => p.cl)).size < 2) continue;
+      for (const p of ps.slice(1)) {
+        const alt = p.ii.find((u) => !usedBy.has(u));
+        if (alt) { p.ii = [alt, ...p.ii.filter((u) => u !== alt)]; p.i = alt; p.det.g = [alt, ...p.det.g.filter((u) => u !== alt)]; }
+      }
+    }
   }
   return {
     updated: new Date().toISOString(),

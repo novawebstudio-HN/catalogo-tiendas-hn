@@ -5,7 +5,7 @@ import { catFromName } from '../classify.mjs';
 const SITE = 'https://ladylee.net';
 
 const MAP = {
-  celulares: 'celulares', smartphone: 'celulares', laptop: 'laptops', computadoras: 'laptops', pantallas: 'televisores', televisores: 'televisores',
+  celulares: 'celulares', smartphone: 'otros', // "smartphone" es la colección SMART HOME laptop: 'laptops', computadoras: 'laptops', pantallas: 'televisores', televisores: 'televisores',
   'barras-de-sonido': 'audio', 'parlantes-bocinas': 'audio', 'altavoces-y-parlantes': 'audio', audio: 'audio',
   'consola-d-video-jgo': 'consolas', videojuegos: 'videojuegos', gaming: 'videojuegos',
   tablet: 'tablets', 'relojes-y-bandas': 'smartwatches', cargadores: 'accesorios', 'accesorios-para-celulares': 'accesorios',
@@ -17,6 +17,11 @@ const MAP = {
   'controles-p-consolas': 'videojuegos', 'juegos-de-consola': 'videojuegos',
   'cargadores-para-celulares': 'accesorios', licuadoras: 'licuadoras', cafeteras: 'licuadoras',
   motocicletas: 'motos', mensajera: 'motos', 'motos-forza': 'motos', 'forza-motors': 'motos', cuatrimoto: 'motos',
+  // Computación, periféricos y las colecciones generales de tecnología y electrodomésticos (al final): lo que no tiene
+  // categoría propia va a "Otros" y build.mjs lo reclasifica por nombre.
+  perifericos: 'otros', mouse: 'otros', teclados: 'otros', 'acc-p-computadoras': 'otros', 'accesorios-de-tecnologia': 'otros',
+  'computadora-de-escritorio': 'otros', 'sillas-gamer': 'otros', 'sillas-de-oficina': 'otros', drones: 'otros', camaras: 'otros',
+  tecnologia: 'otros', electrodomesticos: 'otros', electrohogar: 'otros', 'electrodomesticos-de-cocina': 'otros',
 };
 
 // Colecciones amplias cuyo contenido se afina por nombre (consolas vs juegos, audífonos vs bocinas, etc.).
