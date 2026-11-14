@@ -1,0 +1,79 @@
+name: Captura desde la Mac
+
+# La Curacao, RadioShack y Acosa rechazan los servidores en la nube de GitHub. Esta corrida la programa GitHub, pero la
+# ejecuta la Mac (runner de GitHub Actions instalado con tools/instalar-runner-mac.sh), con su conexión normal de
+# Honduras: no se esquiva ninguna protección. Si una tienda pide verificación o bloquea, la captura se detiene.
+# Los minutos de un runner propio no cuentan contra los 2,000 del plan.
+# Si la Mac está apagada, la corrida espera en cola y GitHub la cancela si no arranca en 24 horas; la siguiente corre
+# cuando la Mac vuelva. Si la última captura tiene más de 2 días, "Actualizar catálogo" termina en rojo y avisa.
+
+on:
+  schedule:
+    - cron: '40 1-22/3 * * *'   # cada 3 horas (7:40 p. m., 10:40 p. m., 1:40 a. m.… hora de Honduras)
+  workflow_dispatch:
+    inputs:
+      tiendas:
+        description: 'Tiendas a capturar separadas por espacio (vacío = todas): curacao radioshack acosa'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: captura-mac
+  cancel-in-progress: false
+
+jobs:
+  capturar:
+    runs-on: [self-hosted, macOS, vitrina-mac]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Dependencias
+        run: |
+          npm install --no-audit --no-fund --silent
+          npm install --no-save --no-audit --no-fund --silent playwright
+      - name: La Curacao y RadioShack (sin navegador)
+        id: node
+        continue-on-error: true
+        env:
+          TIENDAS: ${{ github.event.inputs.tiendas }}
+        run: |
+          rm -f /tmp/vitrina-captura-resumen.txt
+          set -- $TIENDAS
+          if [ $# -eq 0 ] || [[ " $TIENDAS " == *" curacao "* || " $TIENDAS " == *" radioshack "* ]]; then
+            node src/capture-node.mjs $(printf '%s\n' "$@" | grep -E '^(curacao|radioshack)$' || true)
+          fi
+      - name: Acosa (Chrome visible, sin pasar verificaciones)
+        id: browser
+        continue-on-error: true
+        env:
+          TIENDAS: ${{ github.event.inputs.tiendas }}
+        run: |
+          if [ -z "$TIENDAS" ] || [[ " $TIENDAS " == *" acosa "* ]]; then node src/capture-browser.mjs acosa; fi
+      - name: Guardar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat /tmp/vitrina-captura-resumen.txt 2>/dev/null || true
+          git config user.name "vitrina-bot"
+          git config user.email "vitrina-bot@users.noreply.github.com"
+          git add data/manual/*.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -qm "Captura desde Mac $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for intento in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin main; then break; fi
+            [ $intento -eq 3 ] && { echo "::error::No se pudo subir la captura"; exit 1; }
+            sleep 20
+          done
+          # Un push hecho con el token de Actions no dispara otras corridas: se pide la actualización de la página.
+          gh workflow run actualizar.yml --ref main -f tiendas=none
+      - name: Revisar que las capturas funcionaron
+        if: steps.node.outcome == 'failure' || steps.browser.outcome == 'failure'
+        run: |
+          echo "::error title=Captura incompleta::$(tr '\n' ' ' < /tmp/vitrina-captura-resumen.txt 2>/dev/null)"
+          exit 1
