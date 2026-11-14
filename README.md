@@ -56,7 +56,14 @@ Dos formas de hacer la captura (las dos usan el mismo código que `src/stores/je
 2. Abre www.jetstereo.com y haz clic en el marcador. En ~1 minuto se descarga `jetstereo.json`.
 3. Súbelo con doble clic en `tools/subir-captura.command` (toma `jetstereo.json`/`acosa.json` de Descargas, los revisa, los copia a `data/manual/` y hace push). También sirve subirlo a mano en GitHub (*Add file → Upload files*).
 
-**B. Automático desde la Mac (todos los días, Jetstereo y Acosa)**
+**B. Automático: GitHub Actions con un runner en la Mac (La Curacao, RadioShack y Acosa)**
+
+Desde noviembre de 2026 la captura la programa GitHub (`.github/workflows/captura-mac.yml`, cada 3 horas) y la ejecuta la
+Mac con un runner de GitHub Actions: los registros quedan en Actions, GitHub avisa por correo si falla y esos minutos
+no cuentan contra el plan. Se instala una sola vez con `bash ~/vitrina-hn/tools/instalar-runner-mac.sh` (también
+quita la captura anterior por launchd). Si la Mac está apagada, la corrida espera y la siguiente corre al encenderla.
+
+**B'. Anterior: captura por launchd desde la Mac (reemplazada por la opción B)**
 1. En Terminal, una sola vez: `bash ~/vitrina-hn/tools/instalar-mac.sh` (el repo es privado: en una Mac nueva primero `gh auth login` y `gh repo clone novawebstudio-HN/catalogo-tiendas-hn ~/vitrina-hn`)
 2. El instalador clona el repo en `~/vitrina-hn`, conecta GitHub (`gh auth login`), instala Playwright y programa `tools/captura-mac.sh --auto` con launchd a las 9:15 a. m., a las 7:40 p. m. y al encender la Mac (en modo `--auto` se salta si hubo una captura buena en las últimas 6 h). A mano: `bash ~/vitrina-hn/tools/captura-mac.sh`.
 3. Cada corrida abre Google Chrome con un perfil propio (`~/.vitrina-hn-chrome`), visita la tienda, lee el catálogo, guarda `data/manual/*.json` y hace push. Avisa con una notificación de macOS. Registro: `~/Library/Logs/vitrina-captura.log`.
