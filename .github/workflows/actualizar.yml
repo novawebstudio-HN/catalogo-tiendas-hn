@@ -78,6 +78,10 @@ jobs:
           git init -q -b main && git add -A
           git -c user.name=vitrina-bot -c user.email=vitrina-bot@users.noreply.github.com commit -qm "Página publicada $(date -u +'%Y-%m-%d %H:%M') UTC"
           git push -qf git@github.com:novawebstudio-HN/vitrinahn-web.git main
+      # Pruebas de clasificación, agrupación y extractores (con datos de ejemplo). Si fallan, la corrida termina en rojo
+      # y GitHub avisa por correo; la página ya se publicó con los datos de esta corrida.
+      - name: Pruebas
+        run: npm test
       # Si una tienda falló, la corrida termina en rojo (después de publicar lo que sí se pudo) y GitHub te avisa por correo.
       - name: Revisar que todas las tiendas respondieron
         run: |
