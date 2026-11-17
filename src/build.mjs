@@ -368,7 +368,7 @@ function bestName(ps) {
   return fallback;
 }
 
-const IMG_RANK = ['jetstereo', 'walmart', 'elektra', 'curacao', 'radioshack', 'tropigas', 'ladylee', 'gallo', 'acosa', 'sycom', 'gamestation', 'diunsa', 'icell'];
+const IMG_RANK = ['jetstereo', 'walmart', 'elektra', 'curacao', 'radioshack', 'tropigas', 'ladylee', 'gallo', 'acosa', 'sycom', 'gamestation', 'diunsa', 'icell', 'arista', 'ioffice', 'kalea'];
 
 // ---- Fotos ----
 // Color que dice el nombre (o el archivo de la foto) de una oferta: "Negro", "Azul"… o '' si no dice.
