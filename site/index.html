@@ -263,6 +263,9 @@ dialog.sheet::backdrop{background:rgba(20,27,35,.45)}
 .hsum span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hsum .now{background:var(--soft,#E8F7F0);border-color:transparent}
 .hnote{margin:0 0 10px;font-size:15px}
+.hverdict{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#F2F4F6;font-size:15px;line-height:1.4}
+.hverdict.good{background:#E8F7F0;color:#0B5E3C}.hverdict.wait{background:#FFF4E5;color:#7A4A00}
+.promo{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#E8F7F0;color:#0B3B27;text-decoration:none;font-size:15px;line-height:1.35}.promo svg{flex:none;width:22px;height:22px}
 .hbtn{margin-top:8px}
 details.hwarn{margin-top:10px}details.hwarn summary{cursor:pointer;color:var(--muted);font-size:14px}
 .verdicts{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
@@ -1066,7 +1069,7 @@ footer .wrap{padding-block:20px 90px}
       const s = sub || (isFinite(min) ? `Desde L ${fmt.format(Math.round(min))}` : `${n} productos`);
       tiles.push(tile('#' + id, desk || catName(id), s, list, '', short));
     }
-    homeHtml = `<h2>Explora por categoría</h2><div class="tiles">${tiles.join('')}</div>`;
+    homeHtml = `<h2>Explora por categoría</h2><div class="tiles">${tiles.join('')}</div><a class="promo" href="#alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span><b>Te avisamos cuando baje.</b> Abre cualquier producto y toca «Avísame si baja»: te llega un correo cuando baje en cualquier tienda. Solo necesitas tu correo.</span></a>`;
   }
   function renderHome(show){
     const el = $('#home');
@@ -1207,7 +1210,9 @@ footer .wrap{padding-block:20px 90px}
     for (let i = 1; i < days.length; i++) d += `H${x(days[i][0]).toFixed(1)}V${y(days[i][1]).toFixed(1)}`;
     d += `H${x(TODAY).toFixed(1)}`;
     const area = `${d}V${H - B}H${x(days[0][0]).toFixed(1)}Z`;
-    const ticks = [Math.min(...vals), Math.max(...vals)].filter((v, i, a) => a.indexOf(v) === i).map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E6EAEE"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A949E">${fmt.format(Math.round(v))}</text>`).join('');
+    // Si mínimo y máximo quedan casi en la misma altura, se rotula solo uno (no se enciman).
+    const tv = [Math.min(...vals), Math.max(...vals)]; if (Math.abs(y(tv[0]) - y(tv[1])) < 16) tv.pop();
+    const ticks = tv.map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E6EAEE"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A949E">${fmt.format(Math.round(v))}</text>`).join('');
     const xt = [minD, TODAY].map(dd => `<text x="${x(dd)}" y="${H-8}" text-anchor="${dd===minD?'start':'end'}" font-size="11" fill="#8A949E">${dayDate(dd)}</text>`).join('');
     const meta = esc(JSON.stringify({ minD, span, W, H, L, R, T, B, lo, hi, days }));
     return `<div class="chartw" data-b="${meta}"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mejor precio de cada día">${ticks}<path d="${area}" fill="var(--act)" opacity=".08"/><path d="${d}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linejoin="round"/>${xt}<line class="cg" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#141B23" stroke-dasharray="3 3" opacity="0"/><circle class="cd" r="5.5" fill="var(--act)" stroke="#fff" stroke-width="2" opacity="0"/></svg><div class="ctip" hidden></div></div>`;
@@ -1235,12 +1240,15 @@ footer .wrap{padding-block:20px 90px}
     const low = b.days.reduce((a, x) => x[1] < a[1] ? x : a), high = b.days.reduce((a, x) => x[1] > a[1] ? x : a);
     const n = TODAY - b.minD;
     const box = (cls, t, v, sub) => `<div class="${cls}"><small>${t}</small><b>${plain(v)}</b><span>${esc(sub)}</span></div>`;
-    const note = best.p <= low[1] + 1
-      ? `Hoy está en el precio más bajo de los últimos ${n} días.`
-      : best.p - low[1] <= low[1] * 0.01
-      ? `Hoy está prácticamente en su precio más bajo de los últimos ${n} días.`
-      : `Ha estado más barato: ${plain(low[1])} en ${storeName(low[2])} el ${dayDate(low[0])} (${plain(best.p - low[1])} menos que hoy).`;
-    return `<div class="hsum">${box('now', 'Hoy', best.p, storeName(best.s))}${box('', `Más bajo (${n} días)`, low[1], `${storeName(low[2])} · ${dayDate(low[0])}`)}${box('', 'Más alto', high[1], `${storeName(high[2])} · ${dayDate(high[0])}`)}</div><p class="hnote">${esc(note)}</p>`;
+    // ¿Compro ya o espero? Solo con el historial (sin adivinar el futuro): dónde está hoy frente a su rango.
+    const range = high[1] - low[1];
+    let tone = '', head, note;
+    if (best.p <= low[1] * 1.01) { tone = 'good'; head = 'Buen momento para comprar'; note = best.p <= low[1] + 1 ? `Hoy está en su precio más bajo de los últimos ${n} días.` : `Hoy está prácticamente en su precio más bajo de los últimos ${n} días.`; }
+    else if (range <= low[1] * 0.03) { head = 'Precio estable'; note = `Casi no ha cambiado en ${n} días: no hay razón para esperar una bajada.`; }
+    else if (best.p >= low[1] * 1.05 && TODAY - low[0] <= 30) { tone = 'wait'; head = 'Si puedes, espera'; note = `Estuvo ${plain(best.p - low[1])} más barato hace ${TODAY - low[0]} días (${plain(low[1])} en ${storeName(low[2])}, el ${dayDate(low[0])}).`; }
+    else { head = 'Precio normal'; note = `Está entre su mínimo (${plain(low[1])}) y su máximo (${plain(high[1])}) de los últimos ${n} días.`; }
+    const verdict = n >= 14 ? `<div class="hverdict ${tone}"><b>¿Compro ya o espero? ${esc(head)}.</b> ${esc(note)}</div>` : `<p class="hnote">${esc(note)}</p>`;
+    return `<div class="hsum">${box('now', 'Hoy', best.p, storeName(best.s))}${box('', `Más bajo (${n} días)`, low[1], `${storeName(low[2])} · ${dayDate(low[0])}`)}${box('', 'Más alto', high[1], `${storeName(high[2])} · ${dayDate(high[0])}`)}</div>${verdict}`;
   }
 
   function chartSvg(h, offers){
