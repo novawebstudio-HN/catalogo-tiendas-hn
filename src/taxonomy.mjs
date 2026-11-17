@@ -52,6 +52,7 @@ export const STORES = {
   sycom: { name: 'Sycom', site: 'https://www.sycomhn.com' },
   // Tiendas pequeñas o de una sola marca: sus precios salen en cada producto, pero no aparecen en el filtro "Tienda".
   icell: { name: 'iCell', site: 'https://icellhn.com', minor: true },
+  samsung: { name: 'Samsung Honduras', site: 'https://shop.samsung.com/latin/cac/hn', minor: true },
 };
 
 // Filtro de alcance: solo compras grandes / reconocidas.
