@@ -87,12 +87,16 @@ test('un mouse que la tienda puso en "laptops" pasa a "Mouse, teclados y webcams
   assert.equal(ps[0].c, 'perifericos');
 });
 
-test('nada se pierde: lo que no tiene categoría va a "Otros"', () => {
+test('tecnología sin categoría va a "Otros"; lo que no se enchufa (fundas, papelería) no entra', () => {
   const ps = build([
+    item('elektra', 'Proyector Epson PowerLite E20', 9990, { cat: 'otros' }),
     item('elektra', 'Regulador de voltaje Forza 1200VA', 890, { cat: 'otros' }),
+    item('diunsa', 'Ventilador de pedestal Brissa 16"', 990, { cat: 'otros' }),
     item('diunsa', 'Funda Samsung S25 Ultra Gris', 450, { cat: 'accesorios' }),
+    item('sycom', 'Toner HP 85A Negro', 1200, { cat: 'otros' }),
   ]);
-  assert.deepEqual(ps.map((p) => p.c), ['otros', 'otros']);
+  const by = Object.fromEntries(ps.map((p) => [p.n.split(' ')[0], p.c]));
+  assert.deepEqual(by, { Proyector: 'otros', Regulador: 'energia', Ventilador: 'pequenos' });
 });
 
 test('el mismo mouse en varias tiendas, con nombres distintos, queda en una tarjeta con sus colores', () => {
@@ -110,8 +114,8 @@ test('el mismo mouse en varias tiendas, con nombres distintos, queda en una tarj
 
 test('dos productos con el mismo código de tienda reciben claves de oferta distintas', () => {
   const ps = build([
-    item('curacao', 'Set De Sabana Quattro QTTBSSEK13 King Rosado', 557, { cat: 'otros', sku: '471397900011' }),
-    item('curacao', 'Set De Sabana Quattro QTTBSSEQ11 Queen Verde', 277, { cat: 'otros', sku: '471397900011' }),
+    item('curacao', 'Proyector Epson EX3280 Blanco', 9557, { cat: 'otros', sku: '471397900011' }),
+    item('curacao', 'Proyector Epson PowerLite 118', 12277, { cat: 'otros', sku: '471397900011' }),
   ]);
   const ks = ps.flatMap((p) => p.o.map((o) => o.k));
   assert.equal(new Set(ks).size, 2);

@@ -1,6 +1,6 @@
 // Normaliza los productos crudos de todas las tiendas y agrupa los que son el mismo modelo.
 import { createHash } from 'node:crypto';
-import { CATEGORIES, STORES, ACCESSORY_RE, CHARGER_RE, PRECISE_CATS, minPrice } from './taxonomy.mjs';
+import { CATEGORIES, STORES, ACCESSORY_RE, CHARGER_RE, PRECISE_CATS, NON_TECH_RE, minPrice } from './taxonomy.mjs';
 import { typeFromName, catFromName } from './classify.mjs';
 import { displayName, brandFromName, phoneKey, canonicalBrand } from './names.mjs';
 
@@ -330,6 +330,8 @@ export function clean(items) {
     // Más barato que lo normal en su categoría: casi siempre es un accesorio de ese producto.
     if (p.price < minPrice(p.cat)) p.cat = elsewhere();
     if (p.price < minPrice(p.cat)) continue;
+    // "Otros" es solo tecnología y electrodomésticos: lo que no se enchufa ni lleva batería no entra.
+    if (p.cat === 'otros' && NON_TECH_RE.test(name)) continue;
     let brand = titleBrand(p.brand);
     const nb = brandFromName(p.name);
     if (nb && (!brand || (!deaccent(p.name).toLowerCase().includes(deaccent(brand).toLowerCase()) && brandKey(nb) !== brandKey(brand)))) brand = titleBrand(nb);
