@@ -1,38 +1,38 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-11-17T02:34:05.791Z",
-    "count": 1755,
+    "updated": "2026-11-17T03:18:07.334Z",
+    "count": 1836,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-11-17T02:49:51.042Z",
-    "count": 1871,
+    "updated": "2026-11-17T03:33:41.910Z",
+    "count": 1887,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-11-17T02:31:25.285Z",
+    "updated": "2026-11-17T03:16:06.915Z",
     "count": 364,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-11-17T02:32:39.270Z",
-    "count": 1054,
+    "updated": "2026-11-17T03:17:17.864Z",
+    "count": 1125,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-11-17T02:31:32.329Z",
+    "updated": "2026-11-17T03:16:17.759Z",
     "count": 525,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-11-17T02:36:51.596Z",
-    "count": 335,
+    "updated": "2026-11-17T03:21:54.799Z",
+    "count": 372,
     "note": ""
   },
   "radioshack": {
@@ -51,14 +51,38 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-11-17T02:34:55.117Z",
+    "updated": "2026-11-17T03:19:39.972Z",
     "count": 3029,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-11-17T02:32:25.034Z",
+    "updated": "2026-11-17T03:17:03.809Z",
     "count": 2122,
+    "note": ""
+  },
+  "arista": {
+    "ok": true,
+    "updated": "2026-11-17T03:15:46.485Z",
+    "count": 47,
+    "note": ""
+  },
+  "icell": {
+    "ok": true,
+    "updated": "2026-11-17T03:15:46.608Z",
+    "count": 186,
+    "note": ""
+  },
+  "ioffice": {
+    "ok": true,
+    "updated": "2026-11-17T03:15:46.749Z",
+    "count": 76,
+    "note": ""
+  },
+  "kalea": {
+    "ok": true,
+    "updated": "2026-11-17T03:15:51.376Z",
+    "count": 62,
     "note": ""
   }
 }
