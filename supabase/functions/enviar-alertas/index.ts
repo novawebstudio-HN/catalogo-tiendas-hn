@@ -7,6 +7,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
 const SITE = 'https://vitrinahn.shop';
 const FROM = 'Vitrina HN <alertas@vitrinahn.shop>';
+// El catálogo se lee del repo público (no de vitrinahn.shop): el sitio está detrás de Cloudflare con Bot Fight Mode,
+// que puede desafiar a servidores como este.
+const CATALOG = 'https://raw.githubusercontent.com/novawebstudio-HN/vitrinahn-web/main/catalog.json';
 
 type Offer = { s: string; k?: string; p: number; a?: number | boolean };
 type Product = { id: string; n: string; o: Offer[] };
@@ -22,7 +25,7 @@ Deno.serve(async () => {
   if (last?.[0] && Date.now() - new Date(last[0].ts).getTime() < 10 * 60e3) return Response.json({ omitida: true });
   await db.from('alertas_corridas').insert({});
 
-  const cat = await fetch(`${SITE}/catalog.json?${Date.now()}`).then((r) => r.json());
+  const cat = await fetch(`${CATALOG}?${Date.now()}`).then((r) => r.json());
   const stores: Record<string, { name: string }> = cat.stores || {};
   const byOffer = new Map<string, Product>();
   for (const p of cat.products as Product[]) { byOffer.set(p.id, p); for (const o of p.o) if (o.k) byOffer.set(o.k, p); }
