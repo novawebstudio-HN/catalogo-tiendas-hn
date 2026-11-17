@@ -519,7 +519,7 @@ footer .wrap{padding-block:20px 90px}
         <option value="multi">En más tiendas</option>
       </select>
     </div>
-    <div class="intro" id="intro" hidden><h1>¿Dónde está más barato en Honduras?</h1><p>Compara el precio del mismo producto en Diunsa, La Curacao, Walmart, Elektra, Lady Lee, Gallo más Gallo y más tiendas, con su historial de precios.</p></div>
+    <div class="intro sr" id="intro" hidden><h1>Vitrina HN: compara precios de tiendas en Honduras</h1></div>
     <section class="home" id="home" hidden aria-label="Explora por categoría"></section>
     <div class="toolbar" id="toolbar">
       <h2 id="title">Todos los productos</h2>
@@ -883,16 +883,16 @@ footer .wrap{padding-block:20px 90px}
   }
 
   // ---- Señales de precio (historial) ----
-  function flagsOf(p, best){
+  // Etiquetas de precio, siempre de la tienda más barata (la que se muestra). En la tarjeta, una sola: si bajó o si
+  // está en su precio más bajo de 30 días (más la de favoritos). "Sin rebaja real" solo en la ficha.
+  function flagsOf(p, best, compact = false){
     const out = [];
     if (!best) return out;
     const drop = dropOf(best);
     if (drop) out.push(['', `Bajó ${plain(drop)}`]);
     else if (best.v > best.p * 1.01 && TODAY - best.d <= 14) out.push(['', `Bajó ${plain(best.v - best.p)}`, `Antes ${plain(best.v)} en ${storeName(best.s)} (cambió el ${dayDate(best.d)}).`]);
     else if (best.l != null && best.p < best.l) out.push(['', 'Precio más bajo en 30 días']);
-    if (best.r > best.p * 1.01 && tracked(best) >= 7 && best.l != null && best.p >= best.l) out.push(['warn', 'Sin rebaja real', `Muestra un precio "antes" de ${plain(best.r)}, pero no está más barato que en los últimos ${Math.min(30, tracked(best))} días.`]);
-    const up = riseOf(p);
-    if (up) out.push(['warn', `Subió ${plain(up.p - up.v)} en ${storeName(up.s)}`, `Antes ${plain(up.v)}, ahora ${plain(up.p)} (cambió el ${dayDate(up.d)}).`]);
+    if (!compact && best.r > best.p * 1.01 && tracked(best) >= 7 && best.l != null && best.p >= best.l) out.push(['warn', 'Sin rebaja real', `Muestra un precio "antes" de ${plain(best.r)}, pero no está más barato que en los últimos ${Math.min(30, tracked(best))} días.`]);
     const fe = favEntry(p);
     if (fe && best.p < fe.p - 1) out.push(['', `Bajó ${plain(fe.p - best.p)} desde que lo guardaste`]);
     return out;
@@ -949,7 +949,7 @@ footer .wrap{padding-block:20px 90px}
       <div class="body"><span class="b">${esc(p.b || catName(p.c))}</span><a class="n" href="${plink(p)}" title="${esc(p.n)}">${esc(p.n)}</a>${p.m?`<span class="m">Modelo ${esc(p.m)}</span>`:''}</div>
       <div class="tag${best.a?'':' out'}"><div class="price">${money(best.p)}${was}</div><div class="where">${offers.length>1?'Más barato en ':'En '}<b>${esc(storeName(best.s))}</b>${best.a?'':' (agotado)'}${staleText(best.s)?` · ${staleText(best.s)}`:''}</div></div>
       ${colorsHtml(p, famOf.get(p.v))}
-      ${flagsHtml(flagsOf(p, best))}
+      ${flagsHtml(flagsOf(p, best, true))}
       ${spread>0?`<div class="save">Ahorras ${plain(spread)}</div>`:''}
       ${plan?`<div class="plan">${esc(plan)}</div>`:''}
       <div class="cardfoot"><label class="cmp"><input type="checkbox" data-cmp="${esc(p.key)}"${inCmp(p)?' checked':''}>Comparar</label>${p.o.length > 1 ? `<a class="nst" href="${plink(p)}">${p.o.length} tiendas<span aria-hidden="true"> ›</span></a>` : ''}</div>
@@ -1013,7 +1013,7 @@ footer .wrap{padding-block:20px 90px}
   const HOME_CATS = [
     ['celulares','Lo más buscado','Celulares'], ['televisores','','TV'], ['laptops','','Laptops'], ['tablets','','Tablets'],
     ['audifonos','','Audífonos'], ['smartwatches','','Relojes'], ['consolas','','Consolas'], ['refrigeradoras','','Refris'],
-    ['lavadoras','','Lavadoras'], ['aires','','Aires'], ['motos','','Motos'], ['perifericos','','Mouse y teclados'], ['almacenamiento','','Memorias y discos'],
+    ['lavadoras','','Lavadoras'], ['aires','','Aires'], ['motos','','Motos'], ['perifericos','','Mouse y teclados'], ['almacenamiento','','Memorias y discos'], ['camaras','','Cámaras'], ['redes','','Routers'], ['componentes','','Componentes'], ['sillas','','Sillas'],
   ];
   let homeHtml = '';
   function buildHome(){

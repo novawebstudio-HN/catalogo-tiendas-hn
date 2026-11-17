@@ -1,6 +1,6 @@
 # Vitrina HN
 
-Catálogo unificado de 12 tiendas de Honduras — **Jetstereo, Diunsa, La Curacao, Elektra, Lady Lee, Walmart, Gallo más Gallo, RadioShack, Tropigas, Acosa, Game Station y Sycom** — en 21 categorías: celulares, laptops, tablets, monitores, impresoras, relojes inteligentes, cargadores y cables, televisores, audio, audífonos, consolas, juegos y controles, refrigeradoras, lavadoras, estufas, microondas, aires acondicionados, camas, freidoras de aire, licuadoras y cafeteras, y motos.
+Catálogo unificado de 10 tiendas de Honduras — **Diunsa, La Curacao, Elektra, Lady Lee, Walmart, Gallo más Gallo, RadioShack, Acosa, Game Station y Sycom** — en 29 categorías: celulares, laptops, tablets, monitores, impresoras, relojes inteligentes, cargadores y cables, computadoras de escritorio, mouse y teclados, memorias USB y discos, componentes de PC, routers y redes, cámaras y seguridad, sillas de oficina y gamer, televisores, audio, audífonos, consolas, juegos y controles, refrigeradoras, lavadoras, estufas, microondas, aires acondicionados, camas, freidoras de aire, licuadoras y cafeteras, motos, y "Otros de tecnología y hogar" (todo lo demás que las tiendas venden en tecnología y electro, para que se encuentre con la búsqueda).
 
 Cuando el mismo modelo está en varias tiendas, se muestra como un solo producto con el precio de cada una y el más bajo resaltado.
 
@@ -17,11 +17,10 @@ Cuando el mismo modelo está en varias tiendas, se muestra como un solo producto
 ## Cómo funciona
 
 ```
-GitHub Actions (diario, 6:17 a. m. HN; también a mano o con un commit que diga [scrape])
+GitHub Actions (cada 6 horas, ver "Disparo puntual"; también a mano o con un commit que diga [scrape])
   └─ src/scrape.mjs
-       ├─ stores/jetstereo.mjs   → api.jetstereo.com (captura manual, ver nota)
        ├─ stores/diunsa.mjs      → API del sitio de Diunsa (por grupo, más un recorrido del catálogo completo)
-       ├─ stores/unicomer.mjs    → La Curacao, RadioShack y Tropigas: HTML público de cada categoría (ver nota)
+       ├─ stores/unicomer.mjs    → La Curacao y RadioShack: sitemap + página pública de cada producto
        ├─ stores/elektra.mjs     → API pública de catálogo VTEX
        ├─ stores/walmart.mjs     → API pública de catálogo VTEX (código de barras, características, meses sin intereses)
        ├─ stores/ladylee.mjs     → catálogo público de Shopify (colecciones + catálogo completo por nombre)
@@ -33,6 +32,8 @@ GitHub Actions (diario, 6:17 a. m. HN; también a mano o con un commit que diga 
   └─ src/build.mjs    → limpia, filtra accesorios y precios mínimos por categoría, agrupa por modelo
   └─ src/history.mjs  → historial de precios y archivos de detalle (site/details/<categoría>.json)
   └─ src/thumbs.mjs   → miniatura WebP de 520 px de cada producto (site/thumbs/)
+  └─ src/calidad.mjs  → registro de calidad de datos (site/calidad/)
+  └─ src/seo.mjs      → páginas para buscadores y sitemap
   └─ GitHub Pages     → publica la carpeta site/
 ```
 
@@ -41,35 +42,46 @@ GitHub Actions (diario, 6:17 a. m. HN; también a mano o con un commit que diga 
 - **Agrupación**: por código de barras, por número de modelo del fabricante o, en juegos, por plataforma + título; con reglas para no mezclar capacidades (GB), tamaños (pulgadas), variantes del mismo modelo ni secuelas.
 - **Sin consultas repetidas**: un push solo reconstruye con los datos guardados; las tiendas se consultan una vez al día (o a mano).
 
-### Nota sobre La Curacao, RadioShack y Tropigas (Unicomer)
+### La Curacao y RadioShack (Unicomer)
 
-Su API de listado responde solo a su propio sitio, así que se respeta esa restricción: se toma lo que la página pública de cada categoría entrega en el HTML (los primeros ~20 productos en existencia). En categorías grandes (celulares, televisores, camas) la cobertura es parcial.
+Se leen con su mapa de productos (sitemap) y la página pública de cada producto, que trae precio, marca, foto y existencia
+(`src/stores/unicomer.mjs`). Para no abrir miles de páginas en cada corrida, solo se abren las nuevas o las que el sitemap
+marca como cambiadas, más una tanda que rota para refrescar precios; el resto se conserva de la corrida anterior.
 
-### Jetstereo: captura desde Honduras
+### Capturas desde la Mac (`data/manual/`)
 
-`api.jetstereo.com` rechaza (HTTP 403) las consultas que salen de servidores en la nube como GitHub Actions. No se intenta burlar ese bloqueo. En su lugar, los precios de Jetstereo vienen de `data/manual/jetstereo.json`, una captura hecha desde una conexión normal en Honduras, y la actualización diaria la usa automáticamente. La página muestra la fecha de la captura y la marca como "vieja" si tiene más de 14 días.
+Acosa (y, cuando hace falta, La Curacao y RadioShack) se capturan desde la Mac y se guardan en `data/manual/<tienda>.json`;
+la actualización en GitHub usa esa captura cuando la consulta directa no responde. La página muestra la fecha del último
+precio de cada tienda si tiene más de 36 horas.
 
-Dos formas de hacer la captura (las dos usan el mismo código que `src/stores/jetstereo.mjs`):
+**A. Runner de GitHub Actions en la Mac (recomendado)**
 
-**A. Botón en el navegador**
-1. Crea un marcador nuevo y pega como URL el contenido de `tools/bookmarklet-jetstereo.txt`.
-2. Abre www.jetstereo.com y haz clic en el marcador. En ~1 minuto se descarga `jetstereo.json`.
-3. Súbelo con doble clic en `tools/subir-captura.command` (toma `jetstereo.json`/`acosa.json` de Descargas, los revisa, los copia a `data/manual/` y hace push). También sirve subirlo a mano en GitHub (*Add file → Upload files*).
+GitHub programa la captura (`.github/workflows/captura-mac.yml`, cada 3 horas) y la Mac la ejecuta: los registros quedan en
+Actions, GitHub avisa por correo si falla y esos minutos no cuentan contra el plan. Se instala una sola vez con
+`bash ~/vitrina-hn/tools/instalar-runner-mac.sh` (también quita la captura por launchd). Si la Mac está apagada, la corrida
+espera y la siguiente corre al encenderla.
 
-**B. Automático: GitHub Actions con un runner en la Mac (La Curacao, RadioShack y Acosa)**
-
-Desde noviembre de 2026 la captura la programa GitHub (`.github/workflows/captura-mac.yml`, cada 3 horas) y la ejecuta la
-Mac con un runner de GitHub Actions: los registros quedan en Actions, GitHub avisa por correo si falla y esos minutos
-no cuentan contra el plan. Se instala una sola vez con `bash ~/vitrina-hn/tools/instalar-runner-mac.sh` (también
-quita la captura anterior por launchd). Si la Mac está apagada, la corrida espera y la siguiente corre al encenderla.
-
-**B'. Anterior: captura por launchd desde la Mac (reemplazada por la opción B)**
-1. En Terminal, una sola vez: `bash ~/vitrina-hn/tools/instalar-mac.sh` (el repo es privado: en una Mac nueva primero `gh auth login` y `gh repo clone novawebstudio-HN/catalogo-tiendas-hn ~/vitrina-hn`)
-2. El instalador clona el repo en `~/vitrina-hn`, conecta GitHub (`gh auth login`), instala Playwright y programa `tools/captura-mac.sh --auto` con launchd a las 9:15 a. m., a las 7:40 p. m. y al encender la Mac (en modo `--auto` se salta si hubo una captura buena en las últimas 6 h). A mano: `bash ~/vitrina-hn/tools/captura-mac.sh`.
-3. Cada corrida abre Google Chrome con un perfil propio (`~/.vitrina-hn-chrome`), visita la tienda, lee el catálogo, guarda `data/manual/*.json` y hace push. Avisa con una notificación de macOS. Registro: `~/Library/Logs/vitrina-captura.log`.
+**B. Captura por launchd**
+1. En Terminal, una sola vez: `bash ~/vitrina-hn/tools/instalar-mac.sh` (el repo es privado: en una Mac nueva primero `gh auth login` y `gh repo clone novawebstudio-HN/catalogo-tiendas-hn ~/vitrina-hn`).
+2. El instalador clona el repo en `~/vitrina-hn`, conecta GitHub, instala Playwright y programa `tools/captura-mac.sh --auto` cada 3 horas y al encender la Mac. A mano: `bash ~/vitrina-hn/tools/captura-mac.sh`.
+3. Cada corrida abre Google Chrome con un perfil propio (`~/.vitrina-hn-chrome`), lee el catálogo, guarda `data/manual/*.json` y hace push. Registro: `~/Library/Logs/vitrina-captura.log`.
 4. Para quitarla: `launchctl bootout gui/$(id -u)/com.vitrinahn.captura`.
 
-La captura es automatización visible (Chrome la anuncia como tal), una vez al día y a ritmo pausado. Si la tienda pide verificación o bloquea, se detiene y no intenta pasarla. Es una zona gris frente a los términos de las tiendas: lo ideal sigue siendo pedirles un feed o permiso (`docs/carta-jetstereo.md`).
+**C. Botón en el navegador**
+1. Crea un marcador y pega como URL el contenido de `tools/bookmarklet-acosa.txt`.
+2. Abre acosa.com.hn y haz clic en el marcador; se descarga `acosa.json`.
+3. Súbelo con doble clic en `tools/subir-captura.command` (lo copia a `data/manual/` y hace push).
+
+### Disparo puntual (Cloudflare)
+
+`edge/disparador` es un Worker de Cloudflare que arranca "Actualizar catálogo" a la hora exacta (el cron de GitHub llega
+tarde). El cron de GitHub queda de respaldo y se salta si hubo una consulta a las tiendas hace menos de 4 horas. Instalación
+en `edge/disparador/README.md`.
+
+### Calidad de datos
+
+Cada corrida publica `/calidad/` (y `/calidad/calidad.json`): estado y frescura de cada tienda, caídas en la cantidad de
+productos, precios sospechosos entre tiendas, bajadas bruscas y productos sin foto (`src/calidad.mjs`).
 
 ## Correr local
 
