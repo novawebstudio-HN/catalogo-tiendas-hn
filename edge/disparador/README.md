@@ -1,7 +1,7 @@
 # Disparador de Cloudflare
 
-Arranca "Actualizar catálogo" a la hora exacta (el cron de GitHub llega tarde). Cron: `17 0,6,12,18 * * *` UTC =
-6:17 p. m., 12:17 a. m., 6:17 a. m. y 12:17 p. m. hora de Honduras. Solo llama a la API de GitHub; no consulta tiendas.
+Arranca "Actualizar catálogo" a la hora exacta (el cron de GitHub llega tarde). Cron: `17 6,9,11 * * *` UTC =
+12:17 a. m., 3:17 a. m. y 5:17 a. m. hora de Honduras (de madrugada, cuando las tiendas tienen menos visitas). Solo llama a la API de GitHub; no consulta tiendas.
 
 ## Instalar (una vez)
 
@@ -16,5 +16,5 @@ Arranca "Actualizar catálogo" a la hora exacta (el cron de GitHub llega tarde).
    ```
 3. Cloudflare → Workers → `vitrinahn-disparador` → Logs: cada disparo deja `{"event":"disparado"}`.
 
-El plan gratis de Workers alcanza (4 ejecuciones al día). El cron de GitHub sigue como respaldo: si el Worker ya
-disparó hace menos de 4 horas, la corrida programada de GitHub se salta (cuesta ~1 minuto en vez de ~10).
+El plan gratis de Workers alcanza (3 ejecuciones al día). El cron de GitHub sigue como respaldo: si el Worker ya
+disparó hace menos de 2 horas, la corrida programada de GitHub se salta (cuesta ~1 minuto en vez de ~10).
