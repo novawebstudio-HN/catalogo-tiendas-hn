@@ -73,6 +73,8 @@ jobs:
           node src/scrape.mjs $ARGS
       - name: Miniaturas de los productos
         run: node src/thumbs.mjs
+      - name: Registro de calidad de datos (/calidad/)
+        run: node src/calidad.mjs
       - name: Guardar cambios
         run: |
           git config user.name "vitrina-bot"

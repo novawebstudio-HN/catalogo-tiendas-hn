@@ -26,6 +26,8 @@ const pkey = (p) => p.o.map((o) => o.k).filter(Boolean).sort()[0] || p.id;
 const bestOf = (p) => { const av = p.o.filter((o) => o.a); return [...(av.length ? av : p.o)].sort((a, b) => a.p - b.p)[0]; };
 const thumb = (p) => (p.t ? `thumbs/${p.t}.webp` : '');
 const catName = (id) => cats.find((c) => c.id === id)?.name || id;
+// Tiendas que no se pudieron actualizar en más de 36 horas: su precio lleva la fecha en que se tomó.
+const staleOf = (id) => { const u = catalog.stores[id]?.updated; return u && Date.parse(catalog.updated) - Date.parse(u) > 36 * 3600e3 ? new Date(u).toLocaleDateString('es-HN', { day: 'numeric', month: 'long', timeZone: 'America/Tegucigalpa' }) : ''; };
 // Ficha de cada producto (descripción, características e historial), la misma que usa el comparador.
 const DET = {};
 for (const c of cats) { try { Object.assign(DET, JSON.parse(await readFile(`site/details/${c.id}.json`, 'utf8'))); } catch {} }
@@ -273,7 +275,7 @@ for (const p of products) {
   const desc = multi
     ? `¿Dónde está más barato el ${p.n}? Hoy en ${storeName(b.s)} a ${money(b.p)}. Compara ${offers.map((o) => storeName(o.s)).join(', ')}${hi > b.p ? `: ahorra hasta ${money(hi - b.p)}` : ''}.`
     : `${p.n} a ${money(b.p)} en ${storeName(b.s)}. Precio actualizado el ${updatedText}.`;
-  const rows = offers.map((o) => `<tr class="${o === b ? 'best' : ''}"><td>${esc(storeName(o.s))}</td><td class="num"><strong>${money(o.p)}</strong></td><td class="num h">${o.r > o.p ? `<s>${money(o.r)}</s>` : '—'}</td><td class="h">${o.a ? 'Disponible' : 'Agotado'}</td><td><a href="${esc(o.u)}" rel="nofollow noopener" target="_blank" data-s="${esc(o.s)}" data-k="${esc(pkey(p))}" data-p="${o.p}" data-c="${esc(p.c)}" data-n="${esc(p.n)}">Ver en tienda ›</a></td></tr>`).join('');
+  const rows = offers.map((o) => `<tr class="${o === b ? 'best' : ''}"><td>${esc(storeName(o.s))}${staleOf(o.s) ? `<br><span style="color:var(--muted);font-size:13px">precio del ${esc(staleOf(o.s))}</span>` : ''}</td><td class="num"><strong>${money(o.p)}</strong></td><td class="num h">${o.r > o.p ? `<s>${money(o.r)}</s>` : '—'}</td><td class="h">${o.a ? 'Disponible' : 'Agotado'}</td><td><a href="${esc(o.u)}" rel="nofollow noopener" target="_blank" data-s="${esc(o.s)}" data-k="${esc(pkey(p))}" data-p="${o.p}" data-c="${esc(p.c)}" data-n="${esc(p.n)}">Ver en tienda ›</a></td></tr>`).join('');
   const siblings = m ? m.items.filter((x) => x !== p) : [];
   const related = products.filter((x) => x !== p && x.c === p.c && x.b === p.b && !siblings.includes(x)).sort((a, x) => Math.abs(bestOf(a).p - b.p) - Math.abs(bestOf(x).p - b.p)).slice(0, 8);
   // Datos propios de la ficha: historial de precios (lo que la tienda no muestra), características y descripción.
