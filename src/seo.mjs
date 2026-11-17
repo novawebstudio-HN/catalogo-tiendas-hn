@@ -91,7 +91,8 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <header class="top"><div class="wrap bar"><a class="logo" href="${up}">${LOGO}Vitrina<span>HN</span></a><a class="cta" href="${up}">Abrir el comparador</a></div></header>
 <main class="wrap">${body}</main>
 <footer><div class="wrap"><p data-nosnippet>Vitrina HN es un sitio independiente y no está afiliado a ninguna de las tiendas. Precios referenciales actualizados el ${esc(updatedText)}: el precio válido es el que muestra la tienda al comprar. <a href="${up}aviso-legal.html">Aviso legal</a></p>
-<p>${cats.map((c) => `<a href="${up}${c.id}/">${esc(c.name)}</a>`).join(' · ')}</p></div></footer>
+<p>${cats.map((c) => `<a href="${up}${c.id}/">${esc(c.name)}</a>`).join(' · ')}</p>
+<p><a href="${up}guias/">Guías de compra</a> · <a href="${up}black-friday/">Black Friday: ¿de verdad bajó?</a> · <a href="${up}tiendas/">Ofertas por tienda</a> · <a href="${up}mas-barato/">¿Dónde está más barato?</a></p></div></footer>
 </body></html>`;
 }
 
@@ -170,7 +171,7 @@ const crumbLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.
 
 // Limpia lo generado en la corrida anterior.
 for (const c of CATEGORIES) await rm(`site/${c.id}`, { recursive: true, force: true });
-for (const d of ['p', 'm', 'mas-barato']) await rm(`site/${d}`, { recursive: true, force: true });
+for (const d of ['p', 'm', 'mas-barato', 'black-friday', 'guias', 'tiendas']) await rm(`site/${d}`, { recursive: true, force: true });
 await writeFile('site/seo.css', CSS);
 const urls = [{ loc: `${SITE}/`, pri: '1.0' }];
 const write = async (path, html, pri, mod = today) => { await mkdir(`site/${path}`, { recursive: true }); await writeFile(`site/${path}index.html`, html); if (pri) urls.push({ loc: `${SITE}/${path}`, pri, mod }); };
@@ -326,6 +327,111 @@ ${related.length ? `<h2>Otros ${esc(catName(p.c).toLowerCase())} ${esc(p.b)}</h2
   await write(`p/${slug}/`, page({ path: `p/${slug}/`, title, desc, image: p.t ? thumb(p) : '', body, jsonld, depth: 2, noindex: !idx }), idx ? (multi ? '0.6' : '0.4') : '', lastmodOf([p]));
   if (!idx) noindexed++;
   n++;
+}
+
+// ---- Ofertas reales: lo que bajó de verdad contra su propio historial y los descuentos que no son reales ----
+const T = catalog.today;
+const tracked = (o) => (o.f != null ? T - o.f : 0);
+// Bajó de verdad: hoy está por debajo de lo más bajo que tuvo en los 30 días anteriores, o bajó en los últimos 14 días.
+const realDrop = (o) => {
+  if (!o.a) return 0;
+  if (o.l != null && o.p < o.l - 1 && tracked(o) >= 7) return o.l - o.p;
+  if (o.v != null && o.d != null && T - o.d <= 14 && o.v > o.p * 1.02) return o.v - o.p;
+  return 0;
+};
+// Descuento que no es real: anuncia un precio "antes" mucho más alto, pero no está más barato que en las últimas semanas.
+const fakeDiscount = (o) => o.a && o.r > o.p * 1.15 && o.l != null && o.p >= o.l - 1 && tracked(o) >= 14;
+const dropsOf = (list, store) => list.flatMap((p) => p.o.filter((o) => (!store || o.s === store) && realDrop(o) >= 100 && realDrop(o) / (o.p + realDrop(o)) >= 0.03 && (!store || o === bestOf(p) || o.p <= bestOf(p).p)).map((o) => ({ p, o, d: realDrop(o) })))
+  .sort((a, b) => b.d - a.d);
+const dropTable = (rows, up) => `<table><thead><tr><th>Producto</th><th>Hoy</th><th class="h">Antes</th><th>Bajó</th></tr></thead><tbody>${rows.map(({ p, o, d }) => `<tr><td><a href="${up}p/${pslug(p)}/">${esc(p.n)}</a><br><span style="color:var(--muted);font-size:13px">${esc(storeName(o.s))}</span></td><td class="num"><strong>${money(o.p)}</strong></td><td class="num h">${money(o.p + d)}</td><td class="num">${money(d)}</td></tr>`).join('')}</tbody></table>`;
+const year = new Date(catalog.updated).getUTCFullYear();
+{
+  const drops = dropsOf(products).slice(0, 80);
+  const fakes = products.flatMap((p) => p.o.filter(fakeDiscount).map((o) => ({ p, o }))).sort((a, b) => (b.o.r - b.o.p) - (a.o.r - a.o.p)).slice(0, 40);
+  const title = `Black Friday ${year} en Honduras: ofertas que de verdad bajaron | Vitrina HN`;
+  const desc = `${drops.length} productos que hoy están más baratos que en las últimas semanas en Diunsa, La Curacao, Walmart, Elektra y más, y ${fakes.length} descuentos que no son reales. Actualizado el ${updatedText}.`;
+  const pairs = [
+    ['¿Cómo saben si una oferta es real?', 'Guardamos el precio de cada producto en cada tienda todos los días. Una oferta es real si hoy está por debajo del precio más bajo de los 30 días anteriores, o si bajó en las últimas dos semanas. No usamos el precio "antes" que publica la tienda.'],
+    ['¿Qué es un descuento que no es real?', 'Cuando la tienda muestra un precio "antes" mucho más alto, pero el producto no está más barato que en las semanas anteriores: el descuento ya estaba ahí.'],
+  ];
+  const body = `<p class="crumb"><a href="../">Inicio</a> › Black Friday ${year}</p>
+<h1>Black Friday ${year} en Honduras: ¿de verdad bajó?</h1>
+<p class="lead">Comparamos el precio de hoy con el historial de cada producto en cada tienda. Actualizado el ${esc(updatedText)}.</p>
+<h2>Bajaron de verdad (${drops.length})</h2>
+${drops.length ? dropTable(drops, '../') : '<p>Hoy no hay bajadas de precio que superen su historial.</p>'}
+<h2>Descuentos que no son reales (${fakes.length})</h2>
+${fakes.length ? `<table><thead><tr><th>Producto</th><th>Hoy</th><th class="h">"Antes" según la tienda</th></tr></thead><tbody>${fakes.map(({ p, o }) => `<tr><td><a href="../p/${pslug(p)}/">${esc(p.n)}</a><br><span style="color:var(--muted);font-size:13px">${esc(storeName(o.s))}</span></td><td class="num"><strong>${money(o.p)}</strong></td><td class="num h"><s>${money(o.r)}</s></td></tr>`).join('')}</tbody></table>` : '<p>Ninguno hoy.</p>'}
+${faq(pairs)}`;
+  const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: title, url: `${SITE}/black-friday/` }, itemListLd(drops.map(({ p }) => `${SITE}/p/${pslug(p)}/`), `Black Friday ${year}`), faqLd(pairs)] };
+  await write('black-friday/', page({ path: 'black-friday/', title, desc, body, jsonld, depth: 1 }), '0.9');
+}
+
+// ---- Una página por tienda: "Ofertas de Diunsa esta semana" ----
+const bigStores = Object.entries(catalog.stores).filter(([, s]) => !s.minor && s.count > 0).map(([id]) => id);
+await rm('site/tiendas', { recursive: true, force: true });
+for (const id of bigStores) {
+  const name = storeName(id);
+  const mine = products.filter((p) => p.o.some((o) => o.s === id));
+  const drops = dropsOf(mine, id).slice(0, 60);
+  const cheapest = mine.filter((p) => p.o.filter((o) => o.a).length > 1 && bestOf(p).s === id).map((p) => { const av = p.o.filter((o) => o.a).map((o) => o.p).sort((a, b) => a - b); return { p, gap: av[1] - av[0] }; })
+    .filter((x) => x.gap >= 100).sort((a, b) => b.gap - a.gap).slice(0, 60);
+  const slug = slugify(name);
+  const title = `Ofertas de ${name} esta semana: precios que bajaron | Vitrina HN`;
+  const desc = `${drops.length} productos que bajaron de verdad en ${name} y ${cheapest.length} donde ${name} es la tienda más barata de Honduras. Actualizado el ${updatedText}.`;
+  const body = `<p class="crumb"><a href="../../">Inicio</a> › <a href="../">Tiendas</a> › ${esc(name)}</p>
+<h1>Ofertas de ${esc(name)} esta semana</h1>
+<p class="lead">Comparamos con el historial de cada producto, no con el precio "antes" de la tienda. ${mine.length.toLocaleString('en-US')} productos de ${esc(name)} en Vitrina HN. Actualizado el ${esc(updatedText)}.</p>
+<h2>Bajaron de verdad en ${esc(name)} (${drops.length})</h2>
+${drops.length ? dropTable(drops, '../../') : '<p>Esta semana no hay bajadas que superen su historial.</p>'}
+<h2>Donde ${esc(name)} es la más barata (${cheapest.length})</h2>
+${cheapest.length ? `<table><thead><tr><th>Producto</th><th>${esc(name)}</th><th>Ahorras</th></tr></thead><tbody>${cheapest.map(({ p, gap }) => `<tr><td><a href="../../p/${pslug(p)}/">${esc(p.n)}</a></td><td class="num"><strong>${money(bestOf(p).p)}</strong></td><td class="num">${money(gap)} vs. la siguiente</td></tr>`).join('')}</tbody></table>` : '<p>Ninguno hoy.</p>'}`;
+  const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: title, url: `${SITE}/tiendas/${slug}/` }, itemListLd([...drops.map(({ p }) => p), ...cheapest.map(({ p }) => p)].map((p) => `${SITE}/p/${pslug(p)}/`), `Ofertas de ${name}`), crumbLd([['Inicio', `${SITE}/`], ['Tiendas', `${SITE}/tiendas/`], [name, `${SITE}/tiendas/${slug}/`]])] };
+  await write(`tiendas/${slug}/`, page({ path: `tiendas/${slug}/`, title, desc, body, jsonld, depth: 2 }), '0.7');
+}
+{
+  const title = 'Ofertas por tienda en Honduras | Vitrina HN';
+  const body = `<p class="crumb"><a href="../">Inicio</a> › Tiendas</p><h1>Ofertas por tienda</h1><p class="lead">Lo que bajó de verdad esta semana en cada tienda, según el historial de precios.</p><p class="chips">${bigStores.map((id) => `<a href="${slugify(storeName(id))}/">Ofertas de ${esc(storeName(id))}</a>`).join('')}</p>`;
+  await write('tiendas/', page({ path: 'tiendas/', title, desc: `Ofertas reales de ${bigStores.map(storeName).join(', ')}.`, body, depth: 1 }), '0.6');
+}
+
+// ---- Guías por presupuesto y por tamaño (búsquedas reales: "celulares baratos Honduras", "tv 55 pulgadas precio") ----
+const inchOf = (n) => { const m = String(n).match(/(\d{2,3})\s?(?:"|”|''|pulgadas|pulg\b)/i); return m ? Number(m[1]) : null; };
+const btuOf = (n) => { const s = String(n).toLowerCase(); const m = s.match(/(\d{1,2})[,.]?000\s?btu/) || s.match(/(\d{1,2})\s?k\s?btu/) || s.match(/\b(\d{1,2})\s?(?:mil)\s?btu/); return m ? Number(m[1]) * 1000 : null; };
+const ramOf = (n) => { const m = String(n).match(/(\d{1,2})\s?gb\s?(de\s)?ram/i); return m ? Number(m[1]) : null; };
+const GUIDES = [
+  { slug: 'celulares-menos-de-5000', c: 'celulares', h1: 'Celulares por menos de L 5,000 en Honduras', f: (p, b) => b.p <= 5000 },
+  { slug: 'celulares-menos-de-10000', c: 'celulares', h1: 'Celulares por menos de L 10,000 en Honduras', f: (p, b) => b.p > 5000 && b.p <= 10000 },
+  { slug: 'laptops-menos-de-15000', c: 'laptops', h1: 'Laptops por menos de L 15,000 en Honduras', f: (p, b) => b.p <= 15000 },
+  { slug: 'laptops-16gb-ram', c: 'laptops', h1: 'Laptops con 16 GB de RAM en Honduras: las más baratas', f: (p) => ramOf(p.n) >= 16 },
+  { slug: 'televisores-55-pulgadas', c: 'televisores', h1: 'Televisores de 55 pulgadas: precios en Honduras', f: (p) => inchOf(p.n) === 55 },
+  { slug: 'televisores-65-pulgadas', c: 'televisores', h1: 'Televisores de 65 pulgadas: precios en Honduras', f: (p) => inchOf(p.n) === 65 },
+  { slug: 'aires-12000-btu', c: 'aires', h1: 'Aires acondicionados de 12,000 BTU: precios en Honduras', f: (p) => btuOf(p.n) === 12000 },
+  { slug: 'refrigeradoras-menos-de-15000', c: 'refrigeradoras', h1: 'Refrigeradoras por menos de L 15,000 en Honduras', f: (p, b) => b.p <= 15000 },
+  { slug: 'audifonos-inalambricos-baratos', c: 'audifonos', h1: 'Audífonos inalámbricos baratos en Honduras', f: (p, b) => b.p <= 1500 && /inal[aá]mbric|bluetooth|tws|buds|airpods/i.test(p.n) },
+  { slug: 'mouse-inalambrico-barato', c: 'perifericos', h1: 'Mouse inalámbrico barato en Honduras', f: (p, b) => /mouse|rat[oó]n/i.test(p.n) && !/teclado|combo|kit|pad/i.test(p.n) && /inal[aá]mbric|wireless|bluetooth/i.test(p.n) },
+];
+await rm('site/guias', { recursive: true, force: true });
+const guideLinks = [];
+for (const g of GUIDES) {
+  const list = products.filter((p) => p.c === g.c && p.o.some((o) => o.a)).map((p) => ({ p, b: bestOf(p) })).filter(({ p, b }) => b.a && g.f(p, b)).sort((a, b) => a.b.p - b.b.p);
+  // Un modelo una sola vez (el color o capacidad más barato).
+  const seenM = new Set(); const rows = [];
+  for (const x of list) { const m = modelOf.get(x.p); if (m) { if (seenM.has(m)) continue; seenM.add(m); } rows.push(x); if (rows.length >= 60) break; }
+  if (rows.length < 5) continue;
+  const stores = [...new Set(rows.flatMap(({ p }) => p.o.map((o) => o.s)))];
+  const title = `${g.h1}: los más baratos hoy | Vitrina HN`;
+  const desc = `${rows.length} opciones ordenadas de más barata a más cara, con el precio en ${stores.map(storeName).slice(0, 5).join(', ')}${stores.length > 5 ? ' y más' : ''}. Desde ${money(rows[0].b.p)}. Actualizado el ${updatedText}.`;
+  const body = `<p class="crumb"><a href="../../">Inicio</a> › <a href="../../${g.c}/">${esc(catName(g.c))}</a> › Guía</p>
+<h1>${esc(g.h1)}</h1>
+<p class="lead">${rows.length} opciones disponibles hoy, de la más barata a la más cara. Desde ${money(rows[0].b.p)} en ${esc(storeName(rows[0].b.s))}. Actualizado el ${esc(updatedText)}.</p>
+<ul class="grid">${rows.map(({ p }) => card(p, '../../')).join('')}</ul>`;
+  const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: title, url: `${SITE}/guias/${g.slug}/` }, itemListLd(rows.map(({ p }) => `${SITE}/p/${pslug(p)}/`), g.h1), crumbLd([['Inicio', `${SITE}/`], [catName(g.c), `${SITE}/${g.c}/`], [g.h1, `${SITE}/guias/${g.slug}/`]])] };
+  await write(`guias/${g.slug}/`, page({ path: `guias/${g.slug}/`, title, desc, body, jsonld, depth: 2 }), '0.8');
+  guideLinks.push(g);
+}
+{
+  const body = `<p class="crumb"><a href="../">Inicio</a> › Guías</p><h1>Guías de compra en Honduras</h1><p class="lead">Los más baratos hoy, por presupuesto y por tamaño.</p><p class="chips">${guideLinks.map((g) => `<a href="${g.slug}/">${esc(g.h1)}</a>`).join('')}</p><p><a href="../black-friday/">Black Friday ${year}: ¿de verdad bajó?</a> · <a href="../tiendas/">Ofertas por tienda</a></p>`;
+  await write('guias/', page({ path: 'guias/', title: 'Guías de compra en Honduras | Vitrina HN', desc: 'Los productos más baratos hoy por presupuesto y tamaño: celulares, laptops, televisores, aires y más.', body, depth: 1 }), '0.7');
 }
 
 // ---- "Dónde está más barato": las mayores diferencias de precio entre tiendas ----
