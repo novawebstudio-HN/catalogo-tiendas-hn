@@ -1,37 +1,38 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-11-17T09:20:30.825Z",
-    "count": 1880,
+    "updated": "2026-11-17T11:20:10.041Z",
+    "count": 1837,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-11-17T09:25:13.261Z",
-    "count": 1887,
+    "manual": true,
+    "updated": "2026-11-17T04:12:26.780Z",
+    "count": 1862,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-11-17T09:18:30.463Z",
+    "updated": "2026-11-17T11:18:20.655Z",
     "count": 364,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-11-17T09:19:35.134Z",
-    "count": 1122,
+    "updated": "2026-11-17T11:19:40.508Z",
+    "count": 1125,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-11-17T09:18:45.959Z",
-    "count": 526,
+    "updated": "2026-11-17T11:18:27.481Z",
+    "count": 528,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-11-17T09:24:42.131Z",
+    "updated": "2026-11-17T11:21:25.194Z",
     "count": 373,
     "note": ""
   },
@@ -51,37 +52,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-11-17T09:21:54.073Z",
+    "updated": "2026-11-17T11:22:10.427Z",
     "count": 3029,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-11-17T09:19:24.939Z",
+    "updated": "2026-11-17T11:19:22.003Z",
     "count": 2122,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-11-17T09:18:15.149Z",
+    "updated": "2026-11-17T11:18:10.604Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-11-17T09:18:15.243Z",
+    "updated": "2026-11-17T11:18:10.716Z",
     "count": 186,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-11-17T09:18:15.443Z",
+    "updated": "2026-11-17T11:18:10.933Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-11-17T09:18:19.295Z",
+    "updated": "2026-11-17T11:18:15.765Z",
     "count": 62,
     "note": ""
   }
