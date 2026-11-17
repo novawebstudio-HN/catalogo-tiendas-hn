@@ -132,3 +132,66 @@ test('LG QNED: la misma TV con el código completo o solo con la serie es una ta
   assert.deepEqual(t73.o.map((o) => o.s).sort(), ['diunsa', 'ladylee']);
   assert.notEqual(ps[0].n, ps[1].n, 'el nombre dice el modelo');
 });
+
+test('colores distintos del mismo modelo quedan en tarjetas distintas, dentro del mismo selector', () => {
+  const ps = build([
+    item('diunsa', 'CELULAR MOTOROLA G06/128GB/4GB/T VERDE', 3990),
+    item('elektra', 'Celular Motorola G06 4GB RAM + 128GB Azul', 4299),
+    item('gallo', 'Celular 4G Motorola G06 Azul 4GB RAM 128GB', 3895),
+  ]);
+  const verde = find(ps, /Verde/), azul = find(ps, /Azul/);
+  assert.equal(verde.length, 1); assert.equal(azul.length, 1);
+  assert.deepEqual(azul[0].o.map((o) => o.s).sort(), ['elektra', 'gallo']);
+  assert.ok(verde[0].v && verde[0].v === azul[0].v);
+});
+
+test('el código del modelo no se lee como color (WH-CH520 no es blanco)', () => {
+  const ps = build([
+    item('curacao', 'Audífonos Sony WH-CH520 Over Ear Beige', 995, { cat: 'audifonos' }),
+    item('curacao', 'Audífonos inalámbricos SONY WH-CH520 On Ear Azul', 995, { cat: 'audifonos' }),
+  ]);
+  assert.equal(ps.length, 2);
+  assert.deepEqual(ps.map((p) => p.cl).sort(), ['Azul', 'Beige']);
+});
+
+test('abreviaturas de color de Lady Lee y Diunsa', () => {
+  const ps = build([
+    item('ladylee', 'CELULAR OPPO A5 5G 8+256GB VD', 8499),
+    item('ladylee', 'CELULAR OPPO A5 5G 8+256GB BL', 8499),
+    item('diunsa', 'CELULAR XIAOMI REDMI A5 128GB/4GB/MBL', 2490),
+    item('diunsa', 'CELULAR SAMSUNG Z FLIP5/6.7"/256GB/8GB/L', 17490),
+  ]);
+  const names = ps.map((p) => p.n).join(' | ');
+  for (const c of ['Verde', 'Blanco', 'Negro', 'Lavanda']) assert.match(names, new RegExp(c));
+});
+
+test('La Curacao y RadioShack con el mismo código son el mismo producto', () => {
+  const ps = build([
+    item('curacao', 'Televisor TCL 55" LED 4K UHD 55V6C', 8997, { cat: 'televisores', sku: '468955800012' }),
+    item('radioshack', 'Televisor TCL 55" LED 4K UHD 55V6C', 8997, { cat: 'televisores', sku: '468955800012' }),
+  ]);
+  assert.equal(ps.length, 1);
+});
+
+test('el modelo escrito en la descripción une a Lady Lee con otra tienda, pero no cambia pulgadas ni RAM', () => {
+  const ps = build([
+    item('diunsa', 'TV LG 55UA7300PSB 55" SMART 4K THINQ', 9990, { cat: 'televisores', model: '55UA7300PSBAWPQ' }),
+    item('ladylee', 'TV LG LED 55 SMART AI THINQ 4K UA73', 9995, { cat: 'televisores', desc: 'TV LG LED 55" SMART AI ThinQ 4K UA73 – 55UA7300PSB\nVive una experiencia…' }),
+    item('ladylee', 'TV LG LED 65 SMART AI THINQ 4K UA73', 12995, { cat: 'televisores', desc: 'Modelo 55UA7300PSB' }),
+    item('gallo', 'Celular Samsung Galaxy A56 Negro 8GB RAM 256GB', 12995),
+    item('acosa', 'Celular Samsung A56 6.7 256GB-12GB Negro', 15955),
+  ]);
+  const tv55 = ps.find((p) => p.o.some((o) => o.s === 'diunsa'));
+  assert.deepEqual(tv55.o.map((o) => o.s).sort(), ['diunsa', 'ladylee']);
+  assert.equal(ps.filter((p) => p.c === 'celulares').length, 2);
+});
+
+test('fuera del catálogo: open box, motos, muebles para TV y asadores', () => {
+  const ps = build([
+    item('sycom', 'MacBook Neo A18 Pro 6 Core/8GB/256GB SSD/13"/Indigo Open Box', 24995, { cat: 'laptops' }),
+    item('curacao', 'AKT AK200TT Negro', 32995, { cat: 'otros', brand: 'AKT' }),
+    item('ladylee', 'RACK P/ TV CHECO 65 COCOA/LINO', 8699, { cat: 'televisores' }),
+    item('diunsa', 'ASADOR A GAS CHAR-BROIL 4 QUEMADORES 36000 BTUS', 12490, { cat: 'aires' }),
+  ]);
+  assert.equal(ps.length, 0);
+});

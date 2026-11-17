@@ -27,7 +27,7 @@ const titleBrand = (b) => {
 };
 
 // Tokens que parecen medidas y no modelos.
-const UNIT_RE = /^\d+([.,]\d+)?(GB|TB|MB|BTU|BTUS|W|V|HZ|MP|MAH|PULG|IN|KG|LB|LBS|LIBRAS|PIES|FT|CU|L|LTS|CM|MM|P|K|G|MS|RPM|CC|MAX)?$/;
+const UNIT_RE = /^\d+([.,]\d+)?(GB|TB|MB|BTU|BTUS|W|V|HZ|MP|MAH|PULG|IN|KG|LB|LBS|LIBRAS|PIES|FT|CU|L|LTS|CM|MM|P|K|G|MS|RPM|CC|MAX|MBPS|GBPS|KBPS|MHZ|GHZ|MPX|MPX?)?$/;
 const STOP = new Set(['SMART', 'INVERTER', 'GOOGLE', 'ANDROID', 'QLED', 'OLED', 'ULTRA', 'GALAXY', 'IPHONE', 'WIFI', 'BLUETOOTH']);
 
 export function modelCandidates(item) {
@@ -59,7 +59,32 @@ const storage = (name) => {
   return big.length ? Math.max(...big) : null;
 };
 const inches = (name) => {
-  const m = String(name).match(/(\d{2,3})\s?(?:"|”|''|pulgadas|pulg\b|in\b)/i);
+  // "55\"", "55 pulgadas" o, en televisores, "TV LG LED 65 SMART" (el número que sigue a TV/Televisor).
+  const m = String(name).match(/(\d{2,3})\s?(?:"|”|''|pulgadas|pulg\b|in\b)/i) || String(name).match(/^\s*(?:smart\s+)?(?:tv|televisor|pantalla)\b\D{0,25}?\b(\d{2,3})\b(?!\s?(?:gb|w|hz|k)\b)/i);
+  return m ? Number(m[1]) : null;
+};
+// Pies cúbicos de una refrigeradora ("23FT", "19 Pies", "19CP", "14'").
+const cuft = (name) => {
+  const m = String(name).match(/(?<![\d.,])(\d{1,2}(?:[.,]\d+)?)\s?(?:pies|pie|ft|cp|p3|'|’)(?![a-z])/i);
+  return m ? Number(m[1].replace(',', '.')) : null;
+};
+// Laptops y computadoras: procesador (i5, Ryzen 7, Core Ultra 7…) y memoria RAM.
+const cpuTier = (name) => {
+  const n = String(name).toLowerCase();
+  const m = n.match(/core\s*ultra\s*([3579])|\bultra\s*([579])\b/) ;
+  if (m) return `u${m[1] || m[2]}`;
+  const i = n.match(/\b(?:core\s*)?c?i([3579])\b|\bcore\s*([3579])\b/);
+  if (i) return `i${i[1] || i[2]}`;
+  const r = n.match(/ryzen\s*([3579])\b|\br([3579])\b/);
+  return r ? `r${r[1] || r[2]}` : null;
+};
+const phoneRam = (name) => {
+  const v = [...String(name).matchAll(/(\d{1,2})\s?GB\b/gi)].map((m) => Number(m[1])).filter((n) => n >= 2 && n <= 24);
+  return v.length ? Math.max(...v) : null;
+};
+const ramGB = (name) => {
+  const n = String(name);
+  const m = n.match(/(\d{1,2})\s?gb\s?(?:de\s)?(?:ram|ddr\d?|lpddr\d?)/i) || n.match(/[-\/·|]\s?(\d{1,2})\s?gb\s?[-\/]\s?\d{3,4}\s?gb/i);
   return m ? Number(m[1]) : null;
 };
 
@@ -87,8 +112,17 @@ function conflict(a, b) {
   if (!strong && a.bk && b.bk && a.bk !== b.bk) return true;
   const sa = storage(a.name), sb = storage(b.name);
   if (sa && sb && sa !== sb) return true;
+  // Colores distintos (el negro de una tienda y el violeta de otra) son tarjetas distintas del mismo modelo.
+  if (a.cs?.length && b.cs?.length && !a.cs.some((c) => b.cs.includes(c))) return true;
   const ia = inches(a.name), ib = inches(b.name);
   if (ia && ib && ia !== ib) return true;
+  if (a.cat === 'refrigeradoras') { const fa = cuft(a.name), fb = cuft(b.name); if (fa && fb && Math.abs(fa - fb) > 1.5) return true; }
+  // Celulares y tablets: la RAM es la capacidad chica (≤ 24 GB): "8GB RAM 256GB", "256GB 12GB", "12GB + 256GB".
+  if (a.cat === 'celulares' || a.cat === 'tablets') { const ra = phoneRam(a.name), rb = phoneRam(b.name); if (ra && rb && ra !== rb) return true; }
+  if (a.cat === 'laptops' || a.cat === 'computadoras') {
+    const ca = cpuTier(a.name), cb = cpuTier(b.name); if (ca && cb && ca !== cb) return true;
+    const ra = ramGB(a.name), rb = ramGB(b.name); if (ra && rb && ra !== rb) return true;
+  }
   if (Math.max(a.price, b.price) / Math.min(a.price, b.price) > 2.5) return true;
   // Misma familia pero variante distinta (UN65U8000F vs UN65U8000H, VX122C1N vs VX122C1U).
   if (a.cores.length && b.cores.length && !a.cores.some((x) => b.cores.includes(x))) {
@@ -103,6 +137,9 @@ function conflict(a, b) {
 function linked(a, b) {
   if (conflict(a, b)) return false;
   if (a.barcode && b.barcode && a.barcode === b.barcode) return true;
+  if (a.uk && a.uk === b.uk && a.store !== b.store) return true;
+  // Nombre idéntico en dos tiendas, con un código (RNC5, 2201006, Singer 1412) y precio parecido.
+  if (a.xk && a.xk === b.xk && a.store !== b.store && Math.max(a.price, b.price) / Math.min(a.price, b.price) <= 1.3) return true;
   if (a.gk && a.gk === b.gk) return true;
   if (a.ck && a.ck === b.ck && !a.ck.includes('bundle?')) return true;
   if (a.nk && a.nk === b.nk) return true;
@@ -110,6 +147,45 @@ function linked(a, b) {
   if (a.tk && a.tk === b.tk) return true;
   const fa = a.full || a.cores, fb = b.full || b.cores;
   return fa.some((x) => fb.includes(x));
+}
+
+const NOT_NEW = /semi ?nuevo|\busad[oa]s?\b|reacondicionad|refurbish|renewed|open ?box|\bexhibici[oó]n\b|como nuevo|pre-?owned|segunda mano/i;
+const FURNITURE_TV = /\b(rack|mueble|centro de entretenimiento|credenza)\b(?!.*\b(de pared|soporte|bracket)\b)/i;
+const exactKey = (name, brand) => {
+  const n = deaccent(name).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return brand && n.split(' ').length >= 3 && /\b(?=[a-z]*\d)[a-z0-9]{3,}\b/.test(n) && /[a-z]/.test(n) ? n : '';
+};
+// La Curacao, RadioShack y Tropigas (Unicomer) usan el mismo código para el mismo producto.
+const UNICOMER = new Set(['curacao', 'radioshack', 'tropigas']);
+
+// Colores abreviados al final del nombre, verificados con las fotos de cada tienda.
+// Lady Lee: "CELULAR OPPO A5 5G 8+256GB VD". Diunsa: "CEL XIAOMI REDMI A5 128GB/4GB/MBL", "…/T BLACK", "…/L GOLD".
+const LADYLEE_COLOR = { NG: 'Negro', BJ: 'Vino', AZ: 'Azul', VL: 'Violeta', DR: 'Dorado', GR: 'Gris', SL: 'Plata', NR: 'Naranja', BL: 'Blanco', VD: 'Verde' };
+const DIUNSA_COLOR = {
+  BK: 'Negro', BCK: 'Negro', BLK: 'Negro', BLAC: 'Negro', BLA: 'Negro', NGR: 'Negro', NGRO: 'Negro', NEGR: 'Negro', N: 'Negro', B: 'Negro', MBL: 'Negro', JETBLAK: 'Negro',
+  GY: 'Gris', GRI: 'Gris', GR: 'Gris', G: 'Gris', DG: 'Gris', SLTGY: 'Gris', GPH: 'Grafito', GRAPH: 'Grafito',
+  GN: 'Verde', GRN: 'Verde', VE: 'Verde', VERD: 'Verde', FG: 'Verde', RD: 'Rojo', WH: 'Blanco', BN: 'Blanco',
+  SV: 'Plata', SIL: 'Plata', SILV: 'Plata', SILVE: 'Plata', BLU: 'Azul', BL: 'Azul', AZL: 'Azul', MBLUE: 'Azul', BLUEBER: 'Azul', OB: 'Celeste', A: 'Celeste',
+  CMO: 'Naranja', OR: 'Naranja', ORG: 'Naranja', ORANG: 'Naranja', GLD: 'Dorado', SGLD: 'Dorado', PIN: 'Rosado', RG: 'Rosado',
+  PURP: 'Morado', PURPU: 'Morado', L: 'Lavanda', M: 'Midnight', STAR: 'Starlight', MOC: 'Café',
+};
+const COLOR_MODIFIER = new Set(['T', 'M', 'S', 'L', 'D', 'F']); // titanio, mist/midnight, soft, light, dark, forest
+function expandColorCode(p) {
+  const name = String(p.name);
+  if (p.store === 'ladylee') {
+    const m = name.match(/\s([A-Z]{2})$/);
+    return m && LADYLEE_COLOR[m[1]] ? `${name.slice(0, -2)}${LADYLEE_COLOR[m[1]]}` : name;
+  }
+  if (p.store === 'diunsa' && name.includes('/')) {
+    const tail = name.slice(name.lastIndexOf('/') + 1).trim();
+    const toks = tail.toUpperCase().split(/\s+/).filter(Boolean);
+    if (!toks.length || toks.length > 2) return name;
+    const last = toks[toks.length - 1];
+    if (toks.length === 2 && !COLOR_MODIFIER.has(toks[0])) return name;
+    const color = DIUNSA_COLOR[last] || (toks.length === 2 && COLOR_NAMES[last.toLowerCase()] ? last : '');
+    return color ? `${name.slice(0, name.lastIndexOf('/') + 1)}${color}` : name;
+  }
+  return name;
 }
 
 // Descripciones para el público: sin emojis, sin frases que mencionan a una tienda, y las tablas
@@ -171,7 +247,8 @@ const COLOR_NAMES = {
   rojo: 'Rojo', roja: 'Rojo', red: 'Rojo', volcanic: 'Rojo volcánico', vino: 'Vino', burdeos: 'Vino',
   rosado: 'Rosado', rosada: 'Rosado', rosa: 'Rosado', pink: 'Rosado', fucsia: 'Fucsia', coral: 'Coral',
   verde: 'Verde', green: 'Verde', menta: 'Menta', mint: 'Menta', jade: 'Jade', olive: 'Oliva', sage: 'Verde salvia', teal: 'Verde azulado',
-  morado: 'Morado', morada: 'Morado', purple: 'Morado', violeta: 'Violeta', violet: 'Violeta', lila: 'Lila', lavanda: 'Lavanda', lavender: 'Lavanda',
+  morado: 'Morado', morada: 'Morado', purple: 'Morado', violeta: 'Violeta', violet: 'Violeta', lila: 'Lila', lilac: 'Lila', lavanda: 'Lavanda', lavender: 'Lavanda',
+  iceblue: 'Celeste', icyblue: 'Celeste', charcoal: 'Gris',
   dorado: 'Dorado', dorada: 'Dorado', oro: 'Dorado', gold: 'Dorado', gld: 'Dorado', champagne: 'Champagne', bronce: 'Bronce', cobre: 'Cobre',
   amarillo: 'Amarillo', amarilla: 'Amarillo', yellow: 'Amarillo', naranja: 'Naranja', orange: 'Naranja',
   cafe: 'Café', beige: 'Beige', crema: 'Crema', cream: 'Crema', arena: 'Arena', sand: 'Arena', turquesa: 'Turquesa', aqua: 'Aqua', cyan: 'Celeste',
@@ -187,9 +264,10 @@ const COLOR_NAMES = {
 const APPLE_PART = /^m[a-z0-9]{4}(ll|am|be|e|ae|la|lz|ci|cl)$/;
 const MODELISH = (t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 6 && !/^[a-z]{3,}\d{1,2}[a-z]?$/.test(t) && (t.length >= 8 || APPLE_PART.test(t));
 // Colores de dos palabras en los nombres normalizados ("Blanco estelar", "Azul marino") se tratan como uno.
-const MULTI_COLOR = [[/mist blue|mist azul|\bmist\b/g, 'azul'], [/deep blue/g, 'azul'], [/sky blue/g, 'celeste'], [/light gold/g, 'gold'], [/blanco estelar/g, 'starlight'], [/azul marino/g, 'marino'], [/azul cobalto/g, 'cobalt'], [/verde azulado/g, 'teal'], [/verde oliva/g, 'olive'], [/verde salvia/g, 'sage'], [/rojo volcanico/g, 'volcanic'], [/acero inoxidable/g, 'inox']];
+const MULTI_COLOR = [[/\b(cable|cables|tarjeta|adaptador|switch|router|puerto|conector|extensor)\s+(de\s+)?red\b/g, '$1 lan'], [/\bde red\b/g, 'de lan'], [/aqua ?saver/g, 'aquasaver'], [/cafe craft/g, 'cafecraft'], [/mist blue|mist azul|\bmist\b/g, 'azul'], [/deep blue/g, 'azul'], [/sky blue/g, 'celeste'], [/light gold/g, 'gold'], [/blanco estelar/g, 'starlight'], [/azul marino/g, 'marino'], [/azul cobalto/g, 'cobalt'], [/verde azulado/g, 'teal'], [/verde oliva/g, 'olive'], [/verde salvia/g, 'sage'], [/rojo volcanico/g, 'volcanic'], [/acero inoxidable/g, 'inox']];
 // "iPhone 17PROMAX" o "17Pro" se leen como "17 pro max" / "17 pro".
-const colorToks = (name) => MULTI_COLOR.reduce((t, [re, w]) => t.replace(re, w), deaccent(name).toLowerCase()
+// Los códigos con guion (WH-CH520, SM-A576B) no dicen color: "WH" ahí no es blanco.
+const colorToks = (name) => MULTI_COLOR.reduce((t, [re, w]) => t.replace(re, w), deaccent(name).toLowerCase().replace(/\b[a-z]{1,4}-[a-z]*\d[\w-]*/g, ' ')
   .replace(/(\d|\b)promax\b/g, '$1 pro max').replace(/(\d)(pro|max|plus|ultra|air|mini)\b/g, '$1 $2'));
 export function colorFamily(p) {
   const toks = colorToks(p.n).split(/[^a-z0-9]+/).filter(Boolean);
@@ -300,6 +378,21 @@ export function clean(items) {
   for (const p0 of items) {
     if (!p0 || !p0.name || !p0.price) continue;
     const p = { ...p0 };
+    // Solo productos nuevos (Sycom publica "Open Box"; algunas tiendas, exhibición o reacondicionados).
+    if (NOT_NEW.test(p.name)) continue;
+    // Muebles y racks para TV y asadores de gas: no son tecnología (las tiendas los ponen en Televisores o Aires).
+    if (FURNITURE_TV.test(deaccent(p.name)) || /\basador\b|\b(parrilla|grill)\s+(a|de)\s+gas\b/i.test(p.name)) continue;
+    // Motos (fuera del catálogo): Curacao publica las AKT sin decir "moto" en el nombre, pero sí en la dirección.
+    if (/\bmotocicleta|cuatrimoto/i.test(`${p.name} ${p.url}`) || /^(akt|bajaj|haojue|italika|dayun|serpento|tvs motor)$/i.test(String(p.brand || '').trim())) continue;
+    // Sillas de bar o comedor y portabebés ("Cargador Embrace": carrier) no son tecnología ni muebles de oficina.
+    if (/\bsilla(s)?\s+(de\s+)?(bar|comedor|plegable de playa)\b|\btaburete\b|\bbanco\s+de\s+bar\b|portabeb|\bembrace\b.*\bknit\b/i.test(deaccent(p.name))) continue;
+    // Celulares de Lady Lee: "NOTE 17 6256 GB" es 6 GB de RAM + 256 GB; "A07 4RAM 128GB" es 4 GB de RAM.
+    if (['celulares', 'tablets'].includes(p.cat) || /\bcelular\b/i.test(p.name)) {
+      p.name = p.name.replace(/\b(2|3|4|6|8|12|16)(32|64|128|256|512)\s?GB\b/i, '$1GB + $2GB').replace(/\b(\d{1,2})\s?RAM\b/i, '$1GB RAM')
+        // Acosa: "Celular Samsung A56 6.7 256GB-12GB Verde" (pantalla y capacidades pegadas).
+        .replace(/\s\d\.\d{1,2}(?:\s?(?:"|”|''|pulgadas|pulg))?(?=\s)/i, '').replace(/(\d+\s?GB)-(\d+\s?GB)/i, '$1 $2');
+    }
+    p.name = expandColorCode(p);
     const name = deaccent(p.name);
     // Precios marcador (99999, 999999…) que algunas tiendas usan para productos no a la venta.
     if (/^9{5,}(\.0+)?$/.test(String(p.price))) continue;
@@ -345,7 +438,7 @@ export function clean(items) {
       brand = first && p.cat !== 'videojuegos' ? titleBrand(first) : '';
     }
     const models = modelCandidates(p);
-    out.push({ ...p, brand, bk: brandKey(brand), models, cores: cores(models), barcode: (p.barcode || '').replace(/^0+/, ''), gk: p.cat === 'videojuegos' ? gameKey(p.name) : '', ck: p.cat === 'consolas' ? consoleKey(p.name) : '', nk: ['celulares', 'tablets'].includes(p.cat) ? phoneKey(p.name, brand, p.cat) : '', sk: shortKey(p.cat, brand, p.name), tk: p.cat === 'televisores' ? tvKey(p.name, p.model, brand) : '' });
+    out.push({ ...p, brand, bk: brandKey(brand), models, cs: SURTIDO.test(p.name) ? [] : colorSet(p.name), xk: exactKey(p.name, brand), uk: UNICOMER.has(p.store) && p.sku ? String(p.sku) : '', cores: cores(models), barcode: (p.barcode || '').replace(/^0+/, ''), gk: p.cat === 'videojuegos' ? gameKey(p.name) : '', ck: p.cat === 'consolas' ? consoleKey(p.name) : '', nk: ['celulares', 'tablets'].includes(p.cat) ? phoneKey(p.name, brand, p.cat) : '', sk: shortKey(p.cat, brand, p.name), tk: p.cat === 'televisores' ? tvKey(p.name, p.model, brand) : '' });
   }
   return out;
 }
@@ -369,6 +462,17 @@ function shortKey(cat, brand, name) {
   return m ? `${cat}|${brandKey(brand)}|${m}|${String(SURTIDO.test(name) ? '' : colorOfText(name))}` : '';
 }
 
+// Extensión válida de un código incompleto: color o región (JBLSB580 → JBLSB580BLKAM), dígito de revisión
+// (LMA78113CBAB → LMA78113CBAB0) o sufijo corto tipo A01X.
+const EXT_OK = (x) => /^[A-Z]{1,6}$/.test(x) || /^\d{1,2}$/.test(x) || /^[A-Z]\d{1,3}[A-Z]?$/.test(x);
+
+// Códigos de modelo escritos en la descripción (primeras líneas) o en el nombre de archivo de las fotos.
+const fileWords = (u) => String(u || '').split('?')[0].split('/').pop().replace(/\.\w+$/, '').replace(/[-_]/g, ' ');
+export function modelHints(p) {
+  const text = `${String(p.desc || '').slice(0, 500)} ${[p.img, ...(p.alts || [])].map(fileWords).join(' ')}`;
+  return cores(modelCandidates({ name: text }));
+}
+
 // Nombre uniforme: el primero que se pueda armar con la estructura de la categoría; si no, el original limpio.
 function bestName(ps) {
   const brand = ps.find((p) => p.brand)?.brand || '';
@@ -383,6 +487,15 @@ function bestName(ps) {
 
 // El nombre armado ("Televisor LG 55\" QNED 4K Smart") es igual para modelos distintos (55QNED70B, 55QNED82A):
 // en esas categorías se le agrega el modelo para que no parezcan repetidos.
+// Celulares, tablets y laptops: si el nombre armado no dice el color pero las tiendas que lo venden coinciden en uno
+// ("Awesome Lilac" en Curacao, "Violeta" en Acosa), se agrega; así entra al selector de colores de su modelo.
+function withColor(name, ps) {
+  if (!VARIANT_CATS.has(ps[0].cat) || colorSet(name).length) return name;
+  const sets = ps.map((p) => p.cs || []).filter((c) => c.length);
+  if (!sets.length || new Set(sets.map((c) => c.join('/'))).size > 1 || sets[0].length !== 1) return name;
+  const shown = ps.map((p) => colorOfText(p.name)).find(Boolean) || sets[0][0];
+  return `${name} · ${shown}`;
+}
 const MODEL_IN_NAME = new Set(['televisores', 'refrigeradoras', 'lavadoras', 'aires', 'laptops', 'monitores', 'microondas', 'estufas']);
 function withModel(name, model, cat) {
   if (!MODEL_IN_NAME.has(cat) || !model || model.length < 5) return name;
@@ -398,6 +511,25 @@ const IMG_RANK = ['jetstereo', 'walmart', 'elektra', 'curacao', 'radioshack', 't
 const SURTIDO = /\b(surtido|surtida|vari|variado|assorted|varios colores)\b/i;
 // "red" (Cable de red), "bk" y "wh" son demasiado ambiguos sueltos en un nombre o en un archivo.
 const AMBIGUOUS_COLOR = new Set(['red', 'bk', 'wh']);
+// Colores que dice un nombre, para no juntar en una tarjeta el negro de una tienda con el violeta de otra.
+// Abreviaturas de tienda (Diunsa "/BLU", "/SILV", "/PURP") y nombres equivalentes se llevan a un mismo grupo;
+// "Titanio" o "Cósmico" son materiales o adjetivos ("Titanium Black", "Cosmic Orange"), no el color.
+const COLOR_ABBR = { blu: 'azul', sil: 'plata', silv: 'plata', gy: 'gris', purp: 'morado', orang: 'naranja', grn: 'verde', pnk: 'rosado' };
+const SAME_COLOR = { Grafito: 'Gris', Medianoche: 'Negro', 'Blanco estelar': 'Blanco', Crema: 'Beige', Arena: 'Beige', Aqua: 'Celeste', Turquesa: 'Celeste', Fucsia: 'Rosado', Coral: 'Rosado',
+  Violeta: 'Morado', Lila: 'Morado', Lavanda: 'Morado', Menta: 'Verde', Jade: 'Verde', Oliva: 'Verde', 'Verde salvia': 'Verde', 'Verde azulado': 'Verde',
+  Zafiro: 'Azul', 'Índigo': 'Azul', 'Azul cobalto': 'Azul', 'Azul marino': 'Azul', Champagne: 'Dorado', Bronce: 'Café', Cobre: 'Café', Vino: 'Rojo', 'Rojo volcánico': 'Rojo', Sterling: 'Plata' };
+const NOT_A_COLOR = new Set(['Titanio', 'Cósmico', 'Galáctico', 'Neón', 'Camuflaje', 'Acero inoxidable']);
+export function colorSet(text) {
+  const out = new Set();
+  // Los códigos de modelo (WH-CH520, SM-A576B, BL0876-0WDLA) no dicen color: se quitan antes de leer.
+  const clean = String(text || '').replace(/\b[a-z]{1,4}-?[a-z]*\d[\w-]*/gi, ' ');
+  for (let t of colorToks(clean.replace(/[_/-]+/g, ' ')).split(/[^a-z0-9]+/)) {
+    t = COLOR_ABBR[t] || t;
+    const c = COLOR_NAMES[t];
+    if (c && !NOT_A_COLOR.has(c)) out.add(SAME_COLOR[c] || c);
+  }
+  return [...out];
+}
 export const colorOfText = (text) => {
   for (const t of colorToks(String(text || '').replace(/[_-]+/g, ' ')).split(/[^a-z0-9]+/)) if (COLOR_NAMES[t] && !AMBIGUOUS_COLOR.has(t)) return COLOR_NAMES[t];
   return '';
@@ -442,6 +574,22 @@ export function group(items) {
   for (const idxs of Object.values(byCat)) {
     // 1) Enlaces seguros: código de barras o núcleo de modelo idéntico.
     // Un núcleo es "incompleto" si existe otro que solo le agrega 1-2 letras (UN65U8000 vs UN65U8000F/H).
+    // Productos sin un modelo que otra tienda también use: se busca el código en la descripción y en el nombre de las
+    // fotos (Lady Lee: "TV LG LED 55 … UA73 – 55UA7300PSB", foto "latin-hd-t4300-un32t4300apxpa.jpg"). Solo se acepta
+    // si coincide con un modelo que otra tienda sí publica en la misma categoría; el resto de las señales en contra
+    // (pulgadas, capacidad, precio, marca) se revisa igual al unir.
+    const owners = new Map();
+    for (const i of idxs) for (const c of items[i].cores) (owners.get(c) || owners.set(c, new Set()).get(c)).add(i);
+    const known = [...owners.keys()];
+    for (const i of idxs) {
+      const it = items[i];
+      if (it.cores.some((c) => [...owners.get(c)].some((j) => j !== i))) continue;
+      // La pista tiene que coincidir con el modelo de OTRA tienda (en una misma tienda, una descripción copiada de otro
+      // color uniría el azul con el negro).
+      const hints = modelHints(it).filter((h) => !it.cores.includes(h) && known.some((k) => [...owners.get(k)].some((j) => items[j].store !== it.store)
+        && (k === h || (k.length > h.length && k.length - h.length <= 6 && k.startsWith(h) && EXT_OK(k.slice(h.length))))));
+      if (hints.length) { it.cores = [...it.cores, ...hints]; it.hinted = hints; }
+    }
     const all = new Set(idxs.flatMap((i) => items[i].cores));
     // Solo es ambiguo si tiene dos o más versiones completas distintas (sin contar sufijos de región).
     const exts = (c) => new Set([...all].filter((d) => d.length > c.length && d.length - c.length <= 2 && d.startsWith(c) && /^[A-Z]{1,2}$/.test(d.slice(c.length)))
@@ -456,6 +604,8 @@ export function group(items) {
     for (const i of idxs) if (items[i].nk) (buckets[`n:${items[i].nk}`] ||= []).push(i);
     for (const i of idxs) if (items[i].sk) (buckets[`s:${items[i].sk}`] ||= []).push(i);
     for (const i of idxs) if (items[i].tk) (buckets[`t:${items[i].tk}`] ||= []).push(i);
+    for (const i of idxs) if (items[i].uk) (buckets[`u:${items[i].uk}`] ||= []).push(i);
+    for (const i of idxs) if (items[i].xk) (buckets[`x:${items[i].xk}`] ||= []).push(i);
     for (const arr of Object.values(buckets)) {
       for (let x = 0; x < arr.length; x++) for (let y = x + 1; y < arr.length; y++) {
         if (linked(items[arr[x]], items[arr[y]])) union(arr[x], arr[y]);
@@ -465,7 +615,6 @@ export function group(items) {
     //    existe una única versión completa posible en la misma categoría y marca.
     //    La extensión puede ser de color o región (JBLSB580 → JBLSB580BLKAM), un dígito de revisión
     //    (LMA78113CBAB → LMA78113CBAB0) o un sufijo corto tipo A01X.
-    const EXT_OK = (x) => /^[A-Z]{1,6}$/.test(x) || /^\d{1,2}$/.test(x) || /^[A-Z]\d{1,3}[A-Z]?$/.test(x);
     for (const i of idxs) {
       for (const c of items[i].cores) {
         if (c.length < 8) continue;
@@ -530,7 +679,7 @@ export function group(items) {
     for (let i = specs.length - 1; i >= 0; i--) { const [k, v] = specs[i]; if (!k || !v || k.length > 32 || v.length > 90 || (/[.!]$/.test(v) && v.length > 40)) specs.splice(i, 1); }
     const product = {
       id: `${ps[0].store}-${ps[0].sku || ps[0].url}`.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 60),
-      c: ps[0].cat, b: ps.find((p) => p.brand)?.brand || '', n: withModel(bestName(ps), model, ps[0].cat), on: [...new Set(ps.map((p) => p.name.replace(/\s+/g, ' ').trim()))].join(' | ').slice(0, 180),
+      c: ps[0].cat, b: ps.find((p) => p.brand)?.brand || '', n: withModel(withColor(bestName(ps), ps), model, ps[0].cat), on: [...new Set(ps.map((p) => p.name.replace(/\s+/g, ' ').trim()))].join(' | ').slice(0, 180),
       m: model, i: pics[0] || '', ii: pics, o: offers,
     };
     Object.defineProperty(product, 'det', { value: { d: desc, s: specs, g: gallery }, enumerable: false });
@@ -596,6 +745,41 @@ export function popularOrder(products) {
     out.push(p);
   }
   return out;
+}
+
+// Productos distintos con el mismo nombre (Diunsa recorta el nombre a 40 letras: cuatro licuadoras Oster "2 velocidades
+// jarra de v"): se agrega lo que los distingue, primero el modelo, después el color y si no, las palabras que solo tiene
+// ese producto en el nombre que publica la tienda.
+const titleWord = (w) => (/\d/.test(w) || w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase());
+export function disambiguateNames(products) {
+  const by = new Map();
+  for (const p of products) { const k = `${p.c}|${p.n.toLowerCase()}`; (by.get(k) || by.set(k, []).get(k)).push(p); }
+  for (let ps of by.values()) {
+    // Los colores de una familia ya se distinguen en el selector: solo se cambian los productos sueltos.
+    ps = ps.filter((p) => !p.v);
+    if (ps.length < 2) continue;
+    const has = (p, x) => deaccent(p.n).toLowerCase().includes(deaccent(x).toLowerCase());
+    const models = ps.map((p) => p.m || '');
+    if (models.every((m) => m) && new Set(models).size === ps.length) {
+      for (const p of ps) if (!has(p, p.m)) p.n = `${p.n} · ${p.m}`;
+      continue;
+    }
+    // Palabras del nombre que publica la tienda, de las primeras líneas de la descripción y de las características.
+    const text = (p) => `${p.on || ''} ${String(p.det?.d || '').slice(0, 300)} ${(p.det?.s || []).slice(0, 8).map(([, v]) => v).join(' ')}`;
+    const words = (p) => new Set(deaccent(text(p)).toLowerCase().split(/[^a-z0-9+.]+/).filter((w) => w.length > 1 && !/^[.+]+$/.test(w)));
+    const ws = ps.map(words);
+    ps.forEach((p, i) => {
+      if (p.cl) return;
+      const color = colorSet(p.on)[0];
+      const others = ps.filter((_, j) => j !== i);
+      if (color && others.every((q) => !colorSet(q.on).includes(color))) { if (!has(p, color)) p.n = `${p.n} · ${color}`; return; }
+      if (p.m && others.every((q) => q.m !== p.m)) { if (!has(p, p.m)) p.n = `${p.n} · ${p.m}`; return; }
+      // Se prefieren palabras con números (potencias, medidas, modelos): "300W", "IPX4".
+      const own = [...ws[i]].filter((w) => ws.every((o, j) => j === i || !o.has(w)) && !/^(de|del|la|el|los|las|con|para|por|y|en|un|una|que|su|tu|al)$/.test(w) && !has(p, w))
+        .sort((a, b) => (/\d/.test(b) - /\d/.test(a))).slice(0, 2);
+      if (own.length) p.n = `${p.n} · ${own.map(titleWord).join(' ')}`;
+    });
+  }
 }
 
 export function buildCatalog(rawByStore, status) {
@@ -667,6 +851,7 @@ export function buildCatalog(rawByStore, status) {
       }
     }
   }
+  disambiguateNames(products);
   // Cada oferta necesita un código único (historial, alertas, enlaces). Algunas tiendas repiten el mismo código en
   // páginas distintas (La Curacao: varios juegos de sábanas con el mismo número): la repetida usa la huella de su URL.
   const keys = new Set();
