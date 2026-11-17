@@ -283,7 +283,8 @@ for (const p of products) {
   let hist = '';
   const entries = Object.entries(det.h || {}).flatMap(([st, h]) => h.map(([d, pr]) => ({ st, d, pr })));
   if (entries.length) {
-    const since = Math.min(...entries.map((e) => e.d));
+    // Primer día con datos (o.f) aunque la ficha pública solo traiga los últimos 60 días.
+    const since = Math.min(...entries.map((e) => e.d), ...p.o.map((o) => o.f ?? Infinity));
     const low = entries.reduce((a, e) => (e.pr < a.pr ? e : a));
     const changes = entries.length - Object.keys(det.h).length;
     if (catalog.today - since >= 7) {
