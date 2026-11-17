@@ -14,6 +14,7 @@ import { scrapeAcosa } from './stores/acosa.mjs';
 import { scrapeGameStation } from './stores/gamestation.mjs';
 import { scrapeSycom } from './stores/sycom.mjs';
 import { scrapeICell } from './stores/icell.mjs';
+import { scrapeArista, scrapeIOffice, scrapeKalea } from './stores/muebles.mjs';
 import { buildCatalog } from './build.mjs';
 import { loadHistory, updateHistory, applyStats, writeDetails, saveHistory } from './history.mjs';
 
@@ -28,6 +29,7 @@ const SCRAPERS = {
   diunsa: scrapeDiunsa, curacao: scrapeCuracao, elektra: scrapeElektra,
   ladylee: scrapeLadyLee, walmart: scrapeWalmart, gallo: scrapeGallo, radioshack: scrapeRadioShack,
   acosa: scrapeAcosa, gamestation: scrapeGameStation, sycom: scrapeSycom, icell: scrapeICell,
+  arista: scrapeArista, ioffice: scrapeIOffice, kalea: scrapeKalea,
 };
 const NOTES = {
     acosa: 'Precios de una captura desde Honduras.',

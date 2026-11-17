@@ -14,7 +14,7 @@ export const CATEGORIES = [
   { id: 'componentes', name: 'Componentes de PC', group: 'Computación', min: 100 },
   { id: 'redes', name: 'Routers y redes', group: 'Computación', min: 200 },
   { id: 'camaras', name: 'Cámaras y seguridad', group: 'Tecnología', min: 300 },
-  { id: 'sillas', name: 'Sillas de oficina y gamer', group: 'Computación', min: 800 },
+  { id: 'sillas', name: 'Sillas y escritorios', group: 'Computación', min: 800 },
   { id: 'energia', name: 'UPS y reguladores de voltaje', group: 'Computación', min: 150 },
   { id: 'televisores', name: 'Televisores', group: 'Entretenimiento' },
   { id: 'audio', name: 'Bocinas y audio', group: 'Entretenimiento', min: 300 },
@@ -56,6 +56,9 @@ export const STORES = {
   sycom: { name: 'Sycom', site: 'https://www.sycomhn.com' },
   // Tiendas pequeñas o de una sola marca: sus precios salen en cada producto, pero no aparecen en el filtro "Tienda".
   icell: { name: 'iCell', site: 'https://icellhn.com', minor: true },
+  arista: { name: 'Arista', site: 'https://hnshop.aristaint.com', minor: true },
+  ioffice: { name: 'iOffice', site: 'https://iofficehn.com', minor: true },
+  kalea: { name: 'Kalea', site: 'https://kalea.com.hn', minor: true },
 };
 
 // Filtro de alcance: solo compras grandes / reconocidas.

@@ -2,17 +2,20 @@
 // Cada variante (color y capacidad) es una oferta aparte, con su precio y su foto. Solo productos nuevos: se descarta lo
 // usado, seminuevo, reacondicionado o de exhibición, y los productos de prueba o sin precio.
 import { htmlToText } from './acosa.mjs';
+import { catFromName } from '../classify.mjs';
 
 const NOT_NEW = /semi ?nuevo|usad[oa]|reacondicionad|refurbish|renewed|open ?box|exhibici[oó]n|\bcpo\b|como nuevo|grado [abc]\b|pre-?owned|segunda mano/i;
 const TEST = /producto de prueba|test product|^prueba\b/i;
 
-export function shopifyItems(products, { id, site }) {
+// only: categorías que se toman de la tienda (por ejemplo, de una mueblería solo sillas y escritorios).
+export function shopifyItems(products, { id, site, only = null }) {
   const out = [];
   for (const p of products) {
     // "iPhone 17 Normal" = iPhone 17 (así lo nombran otras tiendas).
     const title = String(p.title || '').replace(/\bnormal\b/gi, ' ').replace(/\s+/g, ' ').trim();
     const tags = [].concat(p.tags || []).join(' ');
     if (!title || TEST.test(title) || NOT_NEW.test(`${title} ${tags} ${p.product_type || ''}`)) continue;
+    if (only && !only.includes(catFromName(title))) continue;
     const imgById = new Map((p.images || []).map((im) => [im.id, String(im.src || '').split('?')[0]]));
     const firstImg = String(p.images?.[0]?.src || '').split('?')[0];
     for (const v of p.variants || []) {
@@ -34,7 +37,7 @@ export function shopifyItems(products, { id, site }) {
   return out;
 }
 
-export function makeShopify({ id, site }) {
+export function makeShopify({ id, site, only = null }) {
   return async function scrape({ fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
     const all = [];
     for (let page = 1; page <= 20; page++) {
@@ -48,6 +51,6 @@ export function makeShopify({ id, site }) {
       await sleep(1500);
     }
     // build.mjs clasifica por nombre (cat 'otros' = se reclasifica: celulares, audífonos, cargadores…).
-    return shopifyItems(all, { id, site });
+    return shopifyItems(all, { id, site, only });
   };
 }
