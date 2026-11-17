@@ -6,7 +6,7 @@
     "scrape": "node src/scrape.mjs",
     "thumbs": "node src/thumbs.mjs",
     "artifact": "node src/make-artifact.mjs",
-    "test": "node --test 'test/*.test.mjs'"
+    "test": "node --test 'test/*.test.mjs' 'edge/disparador/test/*.test.mjs'"
   },
   "dependencies": {
     "sharp": "0.33.5"

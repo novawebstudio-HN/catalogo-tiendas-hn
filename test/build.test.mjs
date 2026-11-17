@@ -107,3 +107,12 @@ test('el mismo mouse en varias tiendas, con nombres distintos, queda en una tarj
   assert.equal(ps.find((p) => p.cl === 'Negro' && /Logitech/.test(p.n)).v, azul.v);
   assert.ok(!ps.find((p) => /AOC/.test(p.n)).v, 'otro modelo, otra tarjeta');
 });
+
+test('dos productos con el mismo código de tienda reciben claves de oferta distintas', () => {
+  const ps = build([
+    item('curacao', 'Set De Sabana Quattro QTTBSSEK13 King Rosado', 557, { cat: 'otros', sku: '471397900011' }),
+    item('curacao', 'Set De Sabana Quattro QTTBSSEQ11 Queen Verde', 277, { cat: 'otros', sku: '471397900011' }),
+  ]);
+  const ks = ps.flatMap((p) => p.o.map((o) => o.k));
+  assert.equal(new Set(ks).size, 2);
+});

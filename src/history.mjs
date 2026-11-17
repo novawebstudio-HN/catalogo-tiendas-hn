@@ -57,7 +57,8 @@ export function applyStats(hist, catalog, today = dayNumber()) {
       if (o.f <= today - 7) o.w = priceAt(h, today - 7)?.[1];
       let j = h.length - 1;
       while (j >= 0 && h[j][1] === o.p) j--;
-      if (j >= 0 && today - h[j + 1][0] <= 30) { o.v = h[j][1]; o.d = h[j + 1][0]; }
+      // j + 1 existe solo si el último precio guardado es el de hoy (siempre, salvo que dos ofertas compartieran código).
+      if (j >= 0 && j + 1 < h.length && today - h[j + 1][0] <= 30) { o.v = h[j][1]; o.d = h[j + 1][0]; }
     }
   }
 }
