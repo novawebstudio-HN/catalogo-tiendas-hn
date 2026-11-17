@@ -4,6 +4,7 @@
 // Uso: SITE_URL=https://vitrinahn.shop node src/seo.mjs
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { CATEGORIES, STORES } from './taxonomy.mjs';
+import { colorOfText } from './build.mjs';
 
 const SITE = (process.env.SITE_URL || 'https://vitrinahn.shop').replace(/\/$/, '');
 const catalog = JSON.parse(await readFile('site/catalog.json', 'utf8'));
@@ -25,6 +26,20 @@ const pkey = (p) => p.o.map((o) => o.k).filter(Boolean).sort()[0] || p.id;
 const bestOf = (p) => { const av = p.o.filter((o) => o.a); return [...(av.length ? av : p.o)].sort((a, b) => a.p - b.p)[0]; };
 const thumb = (p) => (p.t ? `thumbs/${p.t}.webp` : '');
 const catName = (id) => cats.find((c) => c.id === id)?.name || id;
+// Ficha de cada producto (descripción, características e historial), la misma que usa el comparador.
+const DET = {};
+for (const c of cats) { try { Object.assign(DET, JSON.parse(await readFile(`site/details/${c.id}.json`, 'utf8'))); } catch {} }
+const EPOCH = Date.UTC(2026, 0, 1);
+const dayISO = (d) => new Date(EPOCH + d * 864e5).toISOString().slice(0, 10);
+const dayText = (d) => new Date(EPOCH + d * 864e5).toLocaleDateString('es-HN', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+// Fecha real del último cambio de precio (o de la primera vez que se vio): Google no hace caso de un lastmod que
+// cambia todos los días aunque la página no cambie.
+const lastmodOf = (list) => { let d = -1; for (const p of list) for (const o of p.o) d = Math.max(d, o.d ?? o.f ?? -1); return d >= 0 ? dayISO(d) : today; };
+// Qué productos van al índice de Google: los que se comparan en 2 o más tiendas, y los de compras grandes aunque estén
+// en una sola tienda. El resto (accesorios sueltos, juegos, "Otros" de una tienda) es una página delgada que repite la
+// de la tienda: se publica con noindex (se puede visitar y sus enlaces cuentan) y no va al sitemap.
+const MAIN_CATS = new Set(['celulares', 'laptops', 'tablets', 'monitores', 'impresoras', 'smartwatches', 'computadoras', 'televisores', 'consolas', 'refrigeradoras', 'lavadoras', 'estufas', 'microondas', 'aires', 'camas', 'motos', 'audio', 'audifonos']);
+const indexable = (p) => new Set(p.o.map((o) => o.s)).size > 1 || MAIN_CATS.has(p.c);
 
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#059669"/><path d="M13 17.5A4.5 4.5 0 0 1 17.5 13h16.6a4.5 4.5 0 0 1 3.2 1.3l12.9 12.9a4.5 4.5 0 0 1 0 6.4L33.6 50.2a4.5 4.5 0 0 1-6.4 0L14.3 37.3a4.5 4.5 0 0 1-1.3-3.2Z" fill="#fff"/><circle cx="22.5" cy="22.5" r="3.6" fill="#059669"/><path d="M25 35.5l5.5 5.5 11-11" fill="none" stroke="#059669" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CSS = `:root{--ink:#0B1F17;--muted:#56645D;--line:#E3E9E6;--act:#059669;--soft:#E8F7F0}
@@ -50,7 +65,7 @@ td.num{white-space:nowrap;font-variant-numeric:tabular-nums}tr.best td{backgroun
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}footer .wrap{padding-block:20px 40px}footer a{color:var(--muted)}
 @media (max-width:700px){.prod{grid-template-columns:minmax(0,1fr)}.price{font-size:34px}th.h,td.h{display:none}}`;
 
-function page({ path, title, desc, image, body, jsonld, depth }) {
+function page({ path, title, desc, image, body, jsonld, depth, noindex = false }) {
   const up = '../'.repeat(depth);
   const url = `${SITE}/${path}`;
   return `<!doctype html>
@@ -58,7 +73,7 @@ function page({ path, title, desc, image, body, jsonld, depth }) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ''}
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml"><link rel="icon" href="${up}favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="${up}icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Vitrina HN"><meta property="og:locale" content="es_HN">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
@@ -80,7 +95,9 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 
 // ---- Agrupación por modelo: celulares y tablets por el nombre del modelo; el resto por familia de variantes ----
 const MODEL_CATS = new Set(['celulares', 'tablets']);
-const modelName = (p) => (MODEL_CATS.has(p.c) && p.n.includes(' · ') ? p.n.split(' · ')[0] : (p.v ? p.n.split(' · ')[0] : ''));
+// Nombre del modelo sin color ni capacidad ("Mouse Inalambrico Logitech M190/Azul" → "Mouse Inalambrico Logitech M190").
+const noColor = (n) => n.split(' · ')[0].split(/(\s+|\/)/).filter((t) => !colorOfText(t)).join('').replace(/[\s/]+$/, '').replace(/\s{2,}/g, ' ').trim();
+const modelName = (p) => (MODEL_CATS.has(p.c) && p.n.includes(' · ') ? p.n.split(' · ')[0] : (p.v ? noColor(p.n) : ''));
 const groups = new Map();
 for (const p of products) {
   const key = MODEL_CATS.has(p.c) && p.n.includes(' · ') ? `${p.c}|${modelName(p)}` : (p.v ? `v|${p.v}` : '');
@@ -98,7 +115,7 @@ for (const [key, items] of groups) {
 }
 const models = [...new Set(modelOf.values())];
 const prodUrl = (p, up) => (modelOf.has(p) ? `${up}m/${modelOf.get(p).slug}/` : `${up}p/${productSlug(p)}/`);
-const variantLabel = (p, m) => p.n.slice(m.name.length).replace(/^\s*·\s*/, '') || p.n;
+const variantLabel = (p, m) => (p.n.startsWith(m.name) && p.n.slice(m.name.length).replace(/^\s*·\s*/, '')) || [p.cp, p.cl].filter(Boolean).join(' · ') || p.n;
 
 function card(p, up, label) {
   const b = bestOf(p);
@@ -112,15 +129,21 @@ function modelCard(m, up) {
   return `<li><a href="${up}m/${m.slug}/">${img ? `<img src="${up}${thumb(img)}" alt="${esc(m.name)}" loading="lazy" width="200" height="200">` : ''}<span class="n">${esc(m.name)}</span><span class="p">Desde ${money(best[1].p)}</span><span class="s">${m.items.length} versiones · ${stores} tienda${stores > 1 ? 's' : ''}</span></a></li>`;
 }
 // Tarjetas de una lista: un modelo aparece una sola vez.
-function cardsFor(list, up, max) {
-  const seen = new Set(); const out = []; const urls = [];
+// skip: cuántas tarjetas saltar (páginas siguientes de una categoría).
+function cardsFor(list, up, max, skip = 0) {
+  const seen = new Set(); const out = []; const urls = []; let n = 0;
   for (const p of list) {
     const m = modelOf.get(p);
-    if (m) { if (seen.has(m)) continue; seen.add(m); out.push(modelCard(m, up)); urls.push(`${SITE}/m/${m.slug}/`); } else { out.push(card(p, up)); urls.push(`${SITE}/p/${productSlug(p)}/`); }
+    if (m) { if (seen.has(m)) continue; seen.add(m); }
+    if (n++ < skip) continue;
+    if (m) { out.push(modelCard(m, up)); urls.push(`${SITE}/m/${m.slug}/`); } else { out.push(card(p, up)); urls.push(`${SITE}/p/${productSlug(p)}/`); }
     if (out.length >= max) break;
   }
   return { html: out.join(''), shown: out.length, total: new Set(list.map((p) => modelOf.get(p) || p)).size, urls };
 }
+// Enlaces a las páginas de una categoría (1 = la página de la categoría; 2… = /<categoría>/pagina/<n>/).
+const PER_PAGE = 120;
+const pager = (cid, cur, pages, up) => pages < 2 ? '' : `<nav class="chips" aria-label="Páginas">${Array.from({ length: pages }, (_, i) => i + 1).map((n) => n === cur ? `<a aria-current="page" style="background:var(--soft)">${n}</a>` : `<a href="${up}${cid}/${n > 1 ? `pagina/${n}/` : ''}">${n}</a>`).join('')}</nav>`;
 // Lista de productos de una página (datos estructurados ItemList), en el mismo orden en que se muestran.
 const itemListLd = (urls, name) => ({ '@type': 'ItemList', name, numberOfItems: urls.length, itemListElement: urls.slice(0, 50).map((url, i) => ({ '@type': 'ListItem', position: i + 1, url })) });
 // Qué tienda es más barata, entre los productos que están en 2 o más tiendas.
@@ -139,7 +162,7 @@ for (const c of CATEGORIES) await rm(`site/${c.id}`, { recursive: true, force: t
 for (const d of ['p', 'm', 'mas-barato']) await rm(`site/${d}`, { recursive: true, force: true });
 await writeFile('site/seo.css', CSS);
 const urls = [{ loc: `${SITE}/`, pri: '1.0' }];
-const write = async (path, html, pri) => { await mkdir(`site/${path}`, { recursive: true }); await writeFile(`site/${path}index.html`, html); if (pri) urls.push({ loc: `${SITE}/${path}`, pri }); };
+const write = async (path, html, pri, mod = today) => { await mkdir(`site/${path}`, { recursive: true }); await writeFile(`site/${path}index.html`, html); if (pri) urls.push({ loc: `${SITE}/${path}`, pri, mod }); };
 const brandSlug = (b) => slugify(b);
 
 // ---- Categorías y marca por categoría ----
@@ -158,7 +181,9 @@ for (const c of cats) {
     [`¿Cuánto cuestan los ${name} en Honduras?`, `Desde ${money(minP)}. Comparamos ${list.length.toLocaleString('en-US')} productos de ${stores.length} tiendas.`],
     [`¿Qué tiendas comparan?`, esc(stores.map(storeName).join(', ')) + '.'],
   ];
-  const cards = cardsFor(list, '../', 120);
+  const cards = cardsFor(list, '../', PER_PAGE);
+  const pages = Math.ceil(cards.total / PER_PAGE);
+  const catMod = lastmodOf(list);
   const title = `${c.name}: precios en Honduras y dónde comprar más barato | Vitrina HN`;
   const desc = `¿Dónde están más baratos los ${name} en Honduras? Compara ${list.length.toLocaleString('en-US')} productos en ${stores.map(storeName).slice(0, 5).join(', ')} y más. Desde ${money(minP)}. Actualizado a diario.`;
   const body = `<p class="crumb"><a href="../">Inicio</a> › ${esc(c.name)}</p>
@@ -166,11 +191,23 @@ for (const c of cats) {
 <p class="lead">${list.length.toLocaleString('en-US')} productos de ${stores.length} tiendas, con el precio de cada una. Actualizado el ${esc(updatedText)}.</p>
 ${brands.length ? `<p class="chips">${brands.map(([b]) => `<a href="${brandSlug(b)}/">${esc(c.name)} ${esc(b)}</a>`).join('')}</p>` : ''}
 <ul class="grid">${cards.html}</ul>
-${cards.total > cards.shown ? `<p class="note">Mostrando ${cards.shown} de ${cards.total.toLocaleString('en-US')}. <a href="../#${c.id}">Ver todos con filtros en el comparador</a>.</p>` : ''}
+${cards.total > cards.shown ? `<p class="note">Mostrando ${cards.shown} de ${cards.total.toLocaleString('en-US')}. <a href="../#${c.id}">Ver todos con filtros en el comparador</a>.</p>${pager(c.id, 1, pages, '../')}` : ''}
 ${cs.n >= 3 ? `<h2>¿Qué tienda es más barata en ${esc(name)}?</h2><p class="lead">Entre los ${cs.n} ${esc(name)} que se venden en 2 o más tiendas:</p><table><thead><tr><th>Tienda</th><th>Más barata en</th><th class="h">Productos comparados</th></tr></thead><tbody>${cs.rows.slice(0, 12).map((r) => `<tr><td>${esc(storeName(r.s))}</td><td class="num">${r.wins} (${Math.round(100 * r.wins / cs.n)}%)</td><td class="num h">${r.present}</td></tr>`).join('')}</tbody></table>` : ''}
 ${faq(pairs)}`;
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: title, url: `${SITE}/${c.id}/` }, itemListLd(cards.urls, c.name), crumbLd([['Inicio', `${SITE}/`], [c.name, `${SITE}/${c.id}/`]]), faqLd(pairs)] };
-  await write(`${c.id}/`, page({ path: `${c.id}/`, title, desc, body, jsonld, depth: 1 }), '0.8');
+  await write(`${c.id}/`, page({ path: `${c.id}/`, title, desc, body, jsonld, depth: 1 }), '0.8', catMod);
+  // Páginas siguientes: todos los productos de la categoría quedan enlazados desde alguna página (Google los encuentra
+  // navegando, no solo por el sitemap).
+  for (let n = 2; n <= pages; n++) {
+    const pc = cardsFor(list, '../../../', PER_PAGE, (n - 1) * PER_PAGE);
+    const pt = `${c.name} en Honduras: precios comparados, página ${n} | Vitrina HN`;
+    const pbody = `<p class="crumb"><a href="../../../">Inicio</a> › <a href="../../">${esc(c.name)}</a> › Página ${n}</p>
+<h1>${esc(c.name)}: precios en Honduras (página ${n} de ${pages})</h1>
+<ul class="grid">${pc.html}</ul>
+${pager(c.id, n, pages, '../../../')}`;
+    const pjson = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: pt, url: `${SITE}/${c.id}/pagina/${n}/` }, itemListLd(pc.urls, `${c.name} (página ${n})`)] };
+    await write(`${c.id}/pagina/${n}/`, page({ path: `${c.id}/pagina/${n}/`, title: pt, desc: `${c.name} en Honduras, página ${n} de ${pages}: precio de cada producto en cada tienda.`, body: pbody, jsonld: pjson, depth: 3 }), '0.5', catMod);
+  }
 
   for (const [b, bl] of brands) {
     const bcs = cheapestStores(bl);
@@ -186,7 +223,7 @@ ${faq(pairs)}`;
 <ul class="grid">${bcards.html}</ul>
 ${faq(bpairs)}`;
     const bjson = { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: t, url: `${SITE}/${c.id}/${brandSlug(b)}/` }, itemListLd(bcards.urls, `${c.name} ${b}`), crumbLd([['Inicio', `${SITE}/`], [c.name, `${SITE}/${c.id}/`], [b, `${SITE}/${c.id}/${brandSlug(b)}/`]]), faqLd(bpairs)] };
-    await write(`${c.id}/${brandSlug(b)}/`, page({ path: `${c.id}/${brandSlug(b)}/`, title: t, desc: d, body: bbody, jsonld: bjson, depth: 2 }), '0.7');
+    await write(`${c.id}/${brandSlug(b)}/`, page({ path: `${c.id}/${brandSlug(b)}/`, title: t, desc: d, body: bbody, jsonld: bjson, depth: 2 }), '0.7', lastmodOf(bl));
     brandPages.push(1);
   }
 }
@@ -220,11 +257,11 @@ ${faq(pairs)}`;
     { '@type': 'Product', name: m.name, ...(m.b ? { brand: { '@type': 'Brand', name: m.b } } : {}), ...(img ? { image: `${SITE}/${thumb(img)}` } : {}), category: catName(m.c), url: `${SITE}/m/${m.slug}/`,
       offers: { '@type': 'AggregateOffer', priceCurrency: 'HNL', lowPrice: best.b.p, highPrice: hiAll, offerCount: m.items.reduce((n, p) => n + p.o.length, 0), availability: 'https://schema.org/InStock' } },
     crumbLd([['Inicio', `${SITE}/`], [catName(m.c), `${SITE}/${m.c}/`], [m.name, `${SITE}/m/${m.slug}/`]]), faqLd(pairs)] };
-  await write(`m/${m.slug}/`, page({ path: `m/${m.slug}/`, title, desc, image: img ? thumb(img) : '', body, jsonld, depth: 2 }), '0.7');
+  await write(`m/${m.slug}/`, page({ path: `m/${m.slug}/`, title, desc, image: img ? thumb(img) : '', body, jsonld, depth: 2 }), '0.7', lastmodOf(m.items));
 }
 
 // ---- Productos ----
-let n = 0;
+let n = 0, noindexed = 0;
 for (const p of products) {
   const slug = productSlug(p);
   const m = modelOf.get(p);
@@ -239,6 +276,22 @@ for (const p of products) {
   const rows = offers.map((o) => `<tr class="${o === b ? 'best' : ''}"><td>${esc(storeName(o.s))}</td><td class="num"><strong>${money(o.p)}</strong></td><td class="num h">${o.r > o.p ? `<s>${money(o.r)}</s>` : '—'}</td><td class="h">${o.a ? 'Disponible' : 'Agotado'}</td><td><a href="${esc(o.u)}" rel="nofollow noopener" target="_blank" data-s="${esc(o.s)}" data-k="${esc(pkey(p))}" data-p="${o.p}" data-c="${esc(p.c)}" data-n="${esc(p.n)}">Ver en tienda ›</a></td></tr>`).join('');
   const siblings = m ? m.items.filter((x) => x !== p) : [];
   const related = products.filter((x) => x !== p && x.c === p.c && x.b === p.b && !siblings.includes(x)).sort((a, x) => Math.abs(bestOf(a).p - b.p) - Math.abs(bestOf(x).p - b.p)).slice(0, 8);
+  // Datos propios de la ficha: historial de precios (lo que la tienda no muestra), características y descripción.
+  const det = DET[p.id] || {};
+  let hist = '';
+  const entries = Object.entries(det.h || {}).flatMap(([st, h]) => h.map(([d, pr]) => ({ st, d, pr })));
+  if (entries.length) {
+    const since = Math.min(...entries.map((e) => e.d));
+    const low = entries.reduce((a, e) => (e.pr < a.pr ? e : a));
+    const changes = entries.length - Object.keys(det.h).length;
+    if (catalog.today - since >= 7) {
+      hist = `<h2>Historial de precio</h2><p>Lo seguimos desde el ${esc(dayText(since))}. Precio más bajo registrado: <strong>${money(low.pr)}</strong> en ${esc(storeName(low.st))} (${esc(dayText(low.d))})${low.pr < b.p ? `, ${money(b.p - low.pr)} menos que hoy` : ', igual que hoy'}. ${changes > 0 ? `Cambios de precio registrados: ${changes}.` : 'El precio no ha cambiado en ese tiempo.'}</p>`;
+    }
+  }
+  // Sin precios ni datos de crédito de una tienda ("Precio Contado", "Cuota"): eso ya está en la tabla de precios.
+  const specs = (det.s || []).filter(([k]) => !/precio|price|cr[eé]dito|contado|liquidaci|cuota|descuento|promo/i.test(k)).slice(0, 16);
+  const specHtml = specs.length ? `<h2>Características</h2><table><tbody>${specs.map(([k, v]) => `<tr><th scope="row" style="width:38%">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : '';
+  const descHtml = det.d ? `<h2>Descripción</h2>${det.d.slice(0, 900).split('\n').filter(Boolean).slice(0, 8).map((l) => `<p>${esc(l)}</p>`).join('')}` : '';
   const body = `<p class="crumb"><a href="../../">Inicio</a> › <a href="../../${p.c}/">${esc(catName(p.c))}</a>${m ? ` › <a href="../../m/${m.slug}/">${esc(m.name)}</a>` : ''}</p>
 <div class="prod"><div>${p.t ? `<img src="../../${thumb(p)}" alt="${esc(p.n)}" width="440" height="440">` : ''}</div>
 <div><p class="crumb">${esc(p.b || catName(p.c))}${p.m ? ` · Modelo ${esc(p.m)}` : ''}</p>
@@ -248,6 +301,7 @@ for (const p of products) {
 <h2>Precio en cada tienda</h2>
 <table><thead><tr><th>Tienda</th><th>Precio</th><th class="h">Antes</th><th class="h">Disponibilidad</th><th></th></tr></thead><tbody>${rows}</tbody></table>
 <p class="note">Precios referenciales tomados de cada tienda el ${esc(updatedText)}. El precio válido es el que muestra la tienda al comprar.</p>
+${hist}${specHtml}${descHtml}
 ${siblings.length ? `<h2>Otras versiones del ${esc(m.name)}</h2><ul class="grid">${siblings.slice(0, 12).map((x) => card(x, '../../', variantLabel(x, m))).join('')}</ul><p class="note"><a href="../../m/${m.slug}/">Ver todas las versiones del ${esc(m.name)}</a></p>` : ''}
 ${related.length ? `<h2>Otros ${esc(catName(p.c).toLowerCase())} ${esc(p.b)}</h2><ul class="grid">${related.map((x) => card(x, '../../')).join('')}</ul>` : ''}`;
   const jsonld = {
@@ -256,7 +310,9 @@ ${related.length ? `<h2>Otros ${esc(catName(p.c).toLowerCase())} ${esc(p.b)}</h2
     offers: { '@type': 'AggregateOffer', priceCurrency: 'HNL', lowPrice: b.p, highPrice: hi, offerCount: offers.length,
       availability: offers.some((o) => o.a) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' },
   };
-  await write(`p/${slug}/`, page({ path: `p/${slug}/`, title, desc, image: p.t ? thumb(p) : '', body, jsonld, depth: 2 }), multi ? '0.6' : '0.4');
+  const idx = indexable(p);
+  await write(`p/${slug}/`, page({ path: `p/${slug}/`, title, desc, image: p.t ? thumb(p) : '', body, jsonld, depth: 2, noindex: !idx }), idx ? (multi ? '0.6' : '0.4') : '', lastmodOf([p]));
+  if (!idx) noindexed++;
   n++;
 }
 
@@ -275,10 +331,10 @@ ${related.length ? `<h2>Otros ${esc(catName(p.c).toLowerCase())} ${esc(p.b)}</h2
 
 await writeFile('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.pri}</priority></url>`).join('\n')}
+${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.mod || today}</lastmod><priority>${u.pri}</priority></url>`).join('\n')}
 </urlset>
 `);
 // Buscadores sí; rastreadores que copian sitios para entrenar IA o para revender datos, no.
 const NO_BOTS = ['GPTBot', 'ChatGPT-User', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Bytespider', 'PerplexityBot', 'Amazonbot', 'Applebot-Extended', 'meta-externalagent', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'cohere-ai', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'PetalBot'];
 await writeFile('site/robots.txt', `User-agent: *\nAllow: /\nDisallow: /captura/\n\n${NO_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join('\n')}\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`SEO: ${cats.length} categorías, ${brandPages.length} marcas, ${models.length} modelos, ${n} productos; sitemap con ${urls.length} URLs (${SITE}).`);
+console.log(`SEO: ${cats.length} categorías, ${brandPages.length} marcas, ${models.length} modelos, ${n} productos (${noindexed} con noindex); sitemap con ${urls.length} URLs (${SITE}).`);

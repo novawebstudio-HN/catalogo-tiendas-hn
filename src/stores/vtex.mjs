@@ -1,7 +1,7 @@
 // Utilidades comunes de VTEX (Elektra, Walmart): descripción, especificaciones y fotos.
 import { htmlToText } from './acosa.mjs';
 
-const SKIP_SPEC = /MSI|Exclusiv|Rebaja|allowlist|ACL|Locaci[oó]n|Departamentos|Ciudades|Tiendas|Cuota|^Electr[oó]nica$|Relaci[oó]n de aspecto|Garant[ií]a extendida|Env[ií]o|Promo/i;
+const SKIP_SPEC = /Precio|Cr[eé]dito|Contado|Liquidaci|MSI|Exclusiv|Rebaja|allowlist|ACL|Locaci[oó]n|Departamentos|Ciudades|Tiendas|Cuota|^Electr[oó]nica$|Relaci[oó]n de aspecto|Garant[ií]a extendida|Env[ií]o|Promo/i;
 
 export function vtexDetails(p) {
   const specs = (p.allSpecifications || [])
