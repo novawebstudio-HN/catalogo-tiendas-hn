@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
 const EPOCH = Date.UTC(2026, 0, 1);
 export const dayNumber = (t = Date.now()) => Math.floor((t - 6 * 3600e3 - EPOCH) / 864e5);
 const FILE = 'data/history.json';
+export const HIST_PUBLIC_DAYS = 60;
 
 export async function loadHistory() {
   try { return JSON.parse(await readFile(FILE, 'utf8')); } catch { return { v: 1, offers: {}, seen: {} }; }
@@ -72,7 +73,8 @@ export async function writeDetails(catalog, hist, dir = 'site/details', today = 
     const h = {};
     for (const o of p.o) {
       const e = hist.offers[o.k];
-      if (e?.length) h[o.s] = e.filter((x, i) => i === e.length - 1 || today - e[i + 1]?.[0] < 120).map(([d, pr, r]) => (r !== pr ? [d, pr, r] : [d, pr]));
+      // La página publica solo los últimos 60 días (el historial completo queda en data/history.json, en el repo privado).
+      if (e?.length) h[o.s] = e.filter((x, i) => i === e.length - 1 || today - e[i + 1]?.[0] < HIST_PUBLIC_DAYS).map(([d, pr, r]) => (r !== pr ? [d, pr, r] : [d, pr]));
     }
     (byCat[p.c] ||= {})[p.id] = { ...(det.d ? { d: det.d } : {}), ...(det.s?.length ? { s: det.s } : {}), g: (det.g || []).slice(0, 8), h };
   }
