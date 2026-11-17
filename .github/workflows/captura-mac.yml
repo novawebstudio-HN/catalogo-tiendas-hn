@@ -9,7 +9,7 @@ name: Captura desde la Mac
 
 on:
   schedule:
-    - cron: '40 1-22/3 * * *'   # cada 3 horas (7:40 p. m., 10:40 p. m., 1:40 a. m.… hora de Honduras)
+    - cron: '40 6,9,11 * * *'   # de madrugada: 12:40 a. m., 3:40 a. m. y 5:40 a. m. hora de Honduras (la Mac tiene que estar encendida)
   workflow_dispatch:
     inputs:
       tiendas:

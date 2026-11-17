@@ -256,6 +256,15 @@ dialog.sheet::backdrop{background:rgba(20,27,35,.45)}
 .ctip .up{color:#B4231B;font-weight:600}.ctip .dn{color:#0F7A4B;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:13.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
+.hsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.hsum div{border:1px solid var(--line-2);border-radius:12px;padding:10px 12px}
+.hsum small{display:block;font-size:12.5px;color:var(--muted)}
+.hsum b{display:block;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hsum span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hsum .now{background:var(--soft,#E8F7F0);border-color:transparent}
+.hnote{margin:0 0 10px;font-size:15px}
+.hbtn{margin-top:8px}
+details.hwarn{margin-top:10px}details.hwarn summary{cursor:pointer;color:var(--muted);font-size:14px}
 .verdicts{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
 .verdicts li{font-size:15px;padding-left:22px;position:relative}
 .verdicts li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--faint)}
@@ -440,17 +449,17 @@ footer .wrap{padding-block:20px 90px}
 .intro h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
 .intro p{margin:0;color:var(--muted);font-size:15px;max-width:640px}
 .home h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
-.tile{position:relative;display:flex;flex-direction:column;height:150px;padding:12px 12px 0;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(155deg,#0F2A1F 0%,#0B1F17 55%,#123B2B 100%);box-shadow:0 1px 2px rgba(11,31,23,.12);transition:transform .15s ease,box-shadow .15s ease;isolation:isolate}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;min-height:156px;padding:12px 12px 0;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(155deg,#0F2A1F 0%,#0B1F17 55%,#123B2B 100%);box-shadow:0 1px 2px rgba(11,31,23,.12);transition:transform .15s ease,box-shadow .15s ease;isolation:isolate}
 .tile::after{content:"";position:absolute;inset:auto -30% -55% -30%;height:75%;background:radial-gradient(closest-side,rgba(5,150,105,.45),transparent);z-index:-1}
 .tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,31,23,.18)}
 .tile:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.tile .tt{font:700 17px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.tile .tt{font:700 15px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .ts{margin-top:3px;font-size:12px;line-height:1.25;color:#9FE6C6}
 .tile.deal{background:linear-gradient(155deg,#059669 0%,#047857 60%,#065F46 100%)}
 .tile.deal::after{background:radial-gradient(closest-side,rgba(255,255,255,.22),transparent)}
 .tile.deal .ts{color:#D1FAE5}
-.collage{position:relative;flex:1;margin-top:8px}
+.collage{position:relative;flex:none;height:78px;margin-top:auto}
 .collage span{position:absolute;bottom:-10px;width:52px;height:52px;border-radius:11px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.28);display:grid;place-items:center;overflow:hidden}
 .collage img{width:100%;height:100%;object-fit:contain;padding:6px}
 .collage span:nth-child(1){left:0;transform:rotate(-8deg);bottom:-4px}
@@ -463,13 +472,13 @@ footer .wrap{padding-block:20px 90px}
   .intro p{font-size:14px}
   .home h2{font-size:21px;margin-bottom:10px}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
-  .tile,.tile.deal{height:auto;padding:0;background:none;box-shadow:none;color:var(--ink);border-radius:0;overflow:visible;align-items:center;text-align:center}
+  .tile,.tile.deal{height:auto;min-height:0;padding:0;background:none;box-shadow:none;color:var(--ink);border-radius:0;overflow:visible;align-items:center;text-align:center}
   .tile::after{display:none}
   .tile:hover{transform:none;box-shadow:none}
   .tile .tt{order:2;margin-top:6px;font:600 13px/1.15 Inter,system-ui,sans-serif;letter-spacing:0}
   .tile .lg,.tile .ts{display:none}
   .tile .sh{display:inline}
-  .collage{order:1;flex:none;width:100%;aspect-ratio:1;margin:0;border-radius:16px;background:#fff;border:1px solid var(--line-2);overflow:hidden}
+  .collage{order:1;flex:none;width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:16px;background:#fff;border:1px solid var(--line-2);overflow:hidden}
   .tile.deal .collage{border:2px solid var(--act);background:var(--act-soft)}
   .tile.deal .tt{color:var(--act)}
   .collage span:nth-child(1),.collage span:nth-child(3){display:none}
@@ -1017,10 +1026,12 @@ footer .wrap{padding-block:20px 90px}
     }
   }
   // ---- Portada: tarjetas por categoría (solo en "Todos", sin búsqueda ni filtros) ----
+  // [categoría, subtítulo fijo, nombre en celular (cuadros chicos), nombre en computadora (cabe en 2 renglones)]
   const HOME_CATS = [
-    ['celulares','Lo más buscado','Celulares'], ['televisores','','TV'], ['laptops','','Laptops'], ['tablets','','Tablets'],
-    ['audifonos','','Audífonos'], ['smartwatches','','Relojes'], ['consolas','','Consolas'], ['refrigeradoras','','Refris'],
-    ['lavadoras','','Lavadoras'], ['aires','','Aires'], ['perifericos','','Mouse y teclados'], ['almacenamiento','','Memorias y discos'], ['pequenos','','Electrodomésticos'], ['camaras','','Cámaras'], ['componentes','','Componentes'],
+    ['celulares','Lo más buscado','Celulares','Celulares'], ['televisores','','TV','Televisores'], ['laptops','','Laptops','Laptops'], ['tablets','','Tablets','Tablets'],
+    ['audifonos','','Audífonos','Audífonos'], ['smartwatches','','Relojes','Relojes inteligentes'], ['consolas','','Consolas','Consolas'], ['refrigeradoras','','Refris','Refrigeradoras'],
+    ['lavadoras','','Lavadoras','Lavadoras'], ['aires','','Aires','Aires'], ['perifericos','','Mouse y teclados','Mouse y teclados'], ['almacenamiento','','Memorias','Memorias y discos'],
+    ['pequenos','','Electro','Electro hogar'], ['camaras','','Cámaras','Cámaras'], ['componentes','','PC','Componentes'],
   ];
   let homeHtml = '';
   function buildHome(){
@@ -1035,7 +1046,7 @@ footer .wrap{padding-block:20px 90px}
       }
       return out.map(p => `<span><img src="thumbs/${p.t}.webp" alt="" loading="lazy" decoding="async"></span>`).join('');
     };
-    const tile = (href, title, sub, list, cls = '', short = title) => `<a class="tile${cls}" href="${href}" aria-label="${esc(title)}"><span class="tt"><span class="lg">${esc(title)}</span><span class="sh">${esc(short)}</span></span><span class="ts">${esc(sub)}</span><span class="collage" aria-hidden="true">${pics(list)}</span></a>`;
+    const tile = (href, title, sub, list, cls = '', short = title) => `<a class="tile${cls}" href="${href}" aria-label="${esc(catName(href.slice(1)) || title)}"><span class="tt"><span class="lg">${esc(title)}</span><span class="sh">${esc(short)}</span></span><span class="ts">${esc(sub)}</span><span class="collage" aria-hidden="true">${pics(list)}</span></a>`;
     // Ofertas: el mismo producto con la mayor diferencia entre tiendas.
     const gaps = [];
     for (const p of data.products) {
@@ -1046,13 +1057,13 @@ footer .wrap{padding-block:20px 90px}
     }
     gaps.sort((a,b) => b[1] - a[1]);
     const tiles = [gaps.length ? tile('#ofertas', 'Ofertas', 'Mismo producto, más barato', gaps.map(x => x[0]), ' deal') : ''];
-    for (const [id, sub, short] of HOME_CATS) {
+    for (const [id, sub, short, desk] of HOME_CATS) {
       const list = by[id];
       if (!list?.length) continue;
       const n = new Set(list.map(p => p.v || p.key)).size;
       const min = Math.min(...list.flatMap(p => p.o.filter(o => o.a).map(o => o.p)));
       const s = sub || (isFinite(min) ? `Desde L ${fmt.format(Math.round(min))}` : `${n} productos`);
-      tiles.push(tile('#' + id, catName(id), s, list, '', short));
+      tiles.push(tile('#' + id, desk || catName(id), s, list, '', short));
     }
     homeHtml = `<h2>Explora por categoría</h2><div class="tiles">${tiles.join('')}</div>`;
   }
@@ -1163,6 +1174,72 @@ footer .wrap{padding-block:20px 90px}
     };
     const hide = () => { tip.hidden = true; g.setAttribute('opacity', 0); dots.forEach(d => d.setAttribute('opacity', 0)); };
     w.addEventListener('pointermove', show); w.addEventListener('pointerdown', show); w.addEventListener('pointerleave', hide);
+  }
+
+  // ---- Historial simple: el mejor precio de cada día entre todas las tiendas (una sola línea) ----
+  const HIST_DAYS = 60;
+  function bestSeries(h){
+    const series = Object.entries(h || {}).filter(([, e]) => e?.length);
+    if (!series.length) return null;
+    const minD = Math.max(TODAY - HIST_DAYS, Math.min(...series.map(([, e]) => e[0][0])));
+    const at = (e, d) => { let v = null; for (const x of e) { if (x[0] <= d) v = x[1]; else break; } return v; };
+    const days = [];
+    for (let d = minD; d <= TODAY; d++) {
+      let best = null;
+      for (const [s, e] of series) { const v = at(e, d); if (v != null && (!best || v < best[1])) best = [d, v, s]; }
+      if (best) days.push(best);
+    }
+    return days.length ? { minD, days } : null;
+  }
+  function chartBest(b){
+    const { minD, days } = b, span = Math.max(1, TODAY - minD);
+    const W = 640, H = 190, L = 58, R = 12, T = 12, B = 28;
+    const vals = days.map(x => x[1]);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    // La escala cubre al menos 20% del precio: una diferencia de L 7 no se ve como un salto enorme.
+    const minSpan = hi * 0.2;
+    if (hi - lo < minSpan) { const mid = (hi + lo) / 2; lo = mid - minSpan / 2; hi = mid + minSpan / 2; }
+    else { const pad = (hi - lo) * 0.15; lo -= pad; hi += pad; }
+    const x = (d) => L + (d - minD) / span * (W - L - R);
+    const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+    let d = `M${x(days[0][0]).toFixed(1)},${y(days[0][1]).toFixed(1)}`;
+    for (let i = 1; i < days.length; i++) d += `H${x(days[i][0]).toFixed(1)}V${y(days[i][1]).toFixed(1)}`;
+    d += `H${x(TODAY).toFixed(1)}`;
+    const area = `${d}V${H - B}H${x(days[0][0]).toFixed(1)}Z`;
+    const ticks = [Math.min(...vals), Math.max(...vals)].filter((v, i, a) => a.indexOf(v) === i).map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E6EAEE"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#8A949E">${fmt.format(Math.round(v))}</text>`).join('');
+    const xt = [minD, TODAY].map(dd => `<text x="${x(dd)}" y="${H-8}" text-anchor="${dd===minD?'start':'end'}" font-size="11" fill="#8A949E">${dayDate(dd)}</text>`).join('');
+    const meta = esc(JSON.stringify({ minD, span, W, H, L, R, T, B, lo, hi, days }));
+    return `<div class="chartw" data-b="${meta}"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mejor precio de cada día">${ticks}<path d="${area}" fill="var(--act)" opacity=".08"/><path d="${d}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linejoin="round"/>${xt}<line class="cg" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#141B23" stroke-dasharray="3 3" opacity="0"/><circle class="cd" r="5.5" fill="var(--act)" stroke="#fff" stroke-width="2" opacity="0"/></svg><div class="ctip" hidden></div></div>`;
+  }
+  function bestHover(w){
+    const c = JSON.parse(w.dataset.b), svg = $('svg', w), tip = $('.ctip', w), g = $('.cg', w), dot = $('.cd', w);
+    const show = (e) => {
+      const r = svg.getBoundingClientRect(); if (!r.width) return;
+      const px = (e.clientX - r.left) / r.width * c.W;
+      const d = Math.max(c.minD, Math.min(TODAY, Math.round(c.minD + (px - c.L) / (c.W - c.L - c.R) * c.span)));
+      const row = [...c.days].reverse().find(x => x[0] <= d); if (!row) return;
+      const X = c.L + (d - c.minD) / c.span * (c.W - c.L - c.R), Y = c.T + (c.hi - row[1]) / (c.hi - c.lo) * (c.H - c.T - c.B);
+      g.setAttribute('x1', X); g.setAttribute('x2', X); g.setAttribute('opacity', .5);
+      dot.setAttribute('cx', X); dot.setAttribute('cy', Y); dot.setAttribute('opacity', 1);
+      tip.innerHTML = `<b>${esc(dayDate(d, {weekday:'short', day:'numeric', month:'short'}))}</b><div><b>${plain(row[1])}</b> en ${esc(storeName(row[2]))}</div>`;
+      tip.hidden = false;
+      const left = X / c.W * r.width, tw = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(r.width - tw, left - tw / 2)) + 'px';
+    };
+    const hide = () => { tip.hidden = true; g.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); };
+    w.addEventListener('pointermove', show); w.addEventListener('pointerdown', show); w.addEventListener('pointerleave', hide);
+  }
+  // Resumen arriba de la gráfica: hoy, el más bajo y el más alto, y una frase.
+  function histSummary(b, best){
+    const low = b.days.reduce((a, x) => x[1] < a[1] ? x : a), high = b.days.reduce((a, x) => x[1] > a[1] ? x : a);
+    const n = TODAY - b.minD;
+    const box = (cls, t, v, sub) => `<div class="${cls}"><small>${t}</small><b>${plain(v)}</b><span>${esc(sub)}</span></div>`;
+    const note = best.p <= low[1] + 1
+      ? `Hoy está en el precio más bajo de los últimos ${n} días.`
+      : best.p - low[1] <= low[1] * 0.01
+      ? `Hoy está prácticamente en su precio más bajo de los últimos ${n} días.`
+      : `Ha estado más barato: ${plain(low[1])} en ${storeName(low[2])} el ${dayDate(low[0])} (${plain(best.p - low[1])} menos que hoy).`;
+    return `<div class="hsum">${box('now', 'Hoy', best.p, storeName(best.s))}${box('', `Más bajo (${n} días)`, low[1], `${storeName(low[2])} · ${dayDate(low[0])}`)}${box('', 'Más alto', high[1], `${storeName(high[2])} · ${dayDate(high[0])}`)}</div><p class="hnote">${esc(note)}</p>`;
   }
 
   function chartSvg(h, offers){
@@ -1298,12 +1375,17 @@ footer .wrap{padding-block:20px 90px}
     }
     // Historial
     const h = det.h || {};
-    const chart = chartSvg(h, offers);
-    const vs = verdicts(p, h);
-    if (chart || vs.length) {
-      $('#shHist', sheet).innerHTML = `<h3>Historial de precio</h3>
-        ${vs.length ? `<ul class="verdicts">${vs.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul>` : ''}${chart}`;
-      const cw = $('.chartw', sheet); if (cw) chartHover(cw);
+    const bs = bestSeries(h);
+    // Avisos que sí importan: descuentos anunciados que no son reales.
+    const warns = verdicts(p, h).filter(([c, t]) => c === 'bad' && /descuento|antes/.test(t));
+    if (bs && TODAY - bs.minD >= 2) {
+      const multi = Object.values(h).filter(e => e?.length).length > 1;
+      $('#shHist', sheet).innerHTML = `<h3>Historial de precio</h3>${histSummary(bs, best)}${chartBest(bs)}
+        ${multi ? '<button class="linkbtn hbtn" id="shByStore">Ver por tienda</button><div id="shStores" hidden></div>' : ''}
+        ${warns.length ? `<details class="hwarn"><summary>Descuentos que no son reales (${warns.length})</summary><ul class="verdicts">${warns.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join('')}</ul></details>` : ''}`;
+      bestHover($('.chartw', sheet));
+      const btn = $('#shByStore', sheet);
+      if (btn) btn.onclick = () => { const box = $('#shStores', sheet); if (box.hidden && !box.innerHTML) { box.innerHTML = chartSvg(h, offers); const cw = $('.chartw', box); if (cw) chartHover(cw); } box.hidden = !box.hidden; btn.textContent = box.hidden ? 'Ver por tienda' : 'Ocultar tiendas'; };
     } else $('#shHist', sheet).remove();
     // Características y descripción
     const specs = det.s || [];

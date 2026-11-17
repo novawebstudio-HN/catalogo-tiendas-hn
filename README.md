@@ -17,7 +17,7 @@ Cuando el mismo modelo está en varias tiendas, se muestra como un solo producto
 ## Cómo funciona
 
 ```
-GitHub Actions (cada 6 horas, ver "Disparo puntual"; también a mano o con un commit que diga [scrape])
+GitHub Actions (3 veces de madrugada, ver "Disparo puntual"; también a mano o con un commit que diga [scrape])
   └─ src/scrape.mjs
        ├─ stores/diunsa.mjs      → API del sitio de Diunsa (por grupo, más un recorrido del catálogo completo)
        ├─ stores/unicomer.mjs    → La Curacao y RadioShack: sitemap + página pública de cada producto
@@ -75,7 +75,8 @@ espera y la siguiente corre al encenderla.
 ### Disparo puntual (Cloudflare)
 
 `edge/disparador` es un Worker de Cloudflare que arranca "Actualizar catálogo" a la hora exacta (el cron de GitHub llega
-tarde). El cron de GitHub queda de respaldo y se salta si hubo una consulta a las tiendas hace menos de 4 horas. Instalación
+tarde). El cron de GitHub queda de respaldo y se salta si hubo una consulta a las tiendas hace menos de 2 horas. Las corridas son de madrugada
+(12:17, 3:17 y 5:17 a. m. hora de Honduras), cuando las tiendas tienen menos visitas. Instalación
 en `edge/disparador/README.md`.
 
 ### Calidad de datos
