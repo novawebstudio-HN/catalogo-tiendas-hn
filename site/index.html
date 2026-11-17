@@ -135,6 +135,8 @@ aside.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 68px);max-hei
 .cdot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line-2);background:var(--c,#ccc);cursor:pointer;padding:0;flex:0 0 auto}
 .cdot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cdot:hover{box-shadow:0 0 0 2px var(--muted)}
+.cdot.out{opacity:.5;background:linear-gradient(to top right,transparent calc(50% - 1px),#6b7280 calc(50% - 1px),#6b7280 calc(50% + 1px),transparent calc(50% + 1px)),var(--c,#ccc)}
+.cap.out{color:var(--muted);text-decoration:line-through}
 .cmore{font-size:12.5px;color:var(--muted)}
 .sh-info .colors{margin:12px 0 0}
 .sh-info .caps{margin-top:12px}
@@ -927,6 +929,7 @@ footer .wrap{padding-block:20px 90px}
   const swatch = (c) => SWATCH[String(c).split(' / ')[0]] || '#cbd2d9';
   const famOf = new Map();       // familia -> integrantes visibles con los filtros actuales
   // Variantes de un mismo producto: capacidad (almacenamiento y RAM) y color, en una sola tarjeta.
+  const inStock = (p) => p.o.some(o => o.a);
   const famSort = (a, b) => ((a.cs||0) - (b.cs||0)) || String(a.cl).localeCompare(String(b.cl), 'es');
   function colorsHtml(p, fam, mode){
     if (!fam || fam.length < 2) return '';
@@ -938,13 +941,15 @@ footer .wrap{padding-block:20px 90px}
     if (caps.length > 1) {
       // Al cambiar de capacidad se conserva el color si existe en esa capacidad.
       const target = (cp) => fam.find(m => m.cp === cp && m.cl === p.cl) || fam.find(m => m.cp === cp);
-      html += `<div class="caps">${caps.map(cp => { const m = target(cp); return link(m, esc(cp), 'cap'); }).join('')}</div>`;
+      html += `<div class="caps">${caps.map(cp => { const m = target(cp); const out = !fam.some(x => x.cp === cp && inStock(x)); return link(m, esc(cp), `cap${out ? ' out' : ''}`, out ? 'title="Agotado"' : ''); }).join('')}</div>`;
     }
     const sameCap = caps.length > 1 ? fam.filter(m => m.cp === p.cp) : fam;
     const colored = sameCap.filter(m => m.cl);
     if (colored.length > 1) {
       const max = 6, shown = colored.slice(0, max);
-      html += `<div class="colors"><span class="clabel">${esc(p.cl || 'Color')}</span>${shown.map(m => link(m, '', 'cdot', `style="--c:${swatch(m.cl)}" aria-label="${esc(m.cl)}" title="${esc(m.cl)}"`)).join('')}${colored.length > max ? `<span class="cmore">+${colored.length - max}</span>` : ''}</div>`;
+      // Un color agotado en todas las tiendas se ve tachado (se puede abrir para ver su historial o pedir aviso).
+      const tip = (m) => esc(m.cl + (inStock(m) ? '' : ' (agotado)'));
+      html += `<div class="colors"><span class="clabel">${esc(p.cl || 'Color')}${inStock(p) ? '' : ' · agotado'}</span>${shown.map(m => link(m, '', `cdot${inStock(m) ? '' : ' out'}`, `style="--c:${swatch(m.cl)}" aria-label="${tip(m)}" title="${tip(m)}"`)).join('')}${colored.length > max ? `<span class="cmore">+${colored.length - max}</span>` : ''}</div>`;
     }
     return html;
   }
@@ -988,9 +993,12 @@ footer .wrap{padding-block:20px 90px}
     // Los colores de un mismo producto se muestran en una sola tarjeta (la mejor ubicada de la familia).
     famOf.clear();
     const out = [];
+    const slot = new Map();
     for (const p of list) {
       if (!p.v) { out.push(p); continue; }
-      if (!famOf.has(p.v)) { famOf.set(p.v, []); out.push(p); }
+      if (!famOf.has(p.v)) { famOf.set(p.v, []); slot.set(p.v, out.length); out.push(p); }
+      // La tarjeta muestra un color que se pueda comprar: si el mejor ubicado está agotado, toma su lugar el primero disponible.
+      else if (!inStock(out[slot.get(p.v)]) && inStock(p)) out[slot.get(p.v)] = p;
       famOf.get(p.v).push(p);
     }
     for (const f of famOf.values()) f.sort(famSort);
