@@ -50,6 +50,8 @@ export const STORES = {
   acosa: { name: 'Acosa', site: 'https://acosa.com.hn' },
   gamestation: { name: 'Game Station', site: 'https://gamestation.hn' },
   sycom: { name: 'Sycom', site: 'https://www.sycomhn.com' },
+  // Tiendas pequeñas o de una sola marca: sus precios salen en cada producto, pero no aparecen en el filtro "Tienda".
+  icell: { name: 'iCell', site: 'https://icellhn.com', minor: true },
 };
 
 // Filtro de alcance: solo compras grandes / reconocidas.

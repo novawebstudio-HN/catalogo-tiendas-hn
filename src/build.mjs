@@ -174,7 +174,7 @@ const COLOR_NAMES = {
   dorado: 'Dorado', dorada: 'Dorado', oro: 'Dorado', gold: 'Dorado', gld: 'Dorado', champagne: 'Champagne', bronce: 'Bronce', cobre: 'Cobre',
   amarillo: 'Amarillo', amarilla: 'Amarillo', yellow: 'Amarillo', naranja: 'Naranja', orange: 'Naranja',
   cafe: 'Café', beige: 'Beige', crema: 'Crema', cream: 'Crema', arena: 'Arena', sand: 'Arena', turquesa: 'Turquesa', aqua: 'Aqua', cyan: 'Celeste',
-  titanio: 'Titanio', titanium: 'Titanio', camuflaje: 'Camuflaje', camouflaje: 'Camuflaje', camo: 'Camuflaje', carbon: 'Grafito',
+  titanio: 'Titanio', titanium: 'Titanio', camuflaje: 'Camuflaje', camouflaje: 'Camuflaje', camo: 'Camuflaje', carbon: 'Grafito', burgundy: 'Vino', glacier: 'Celeste',
   midnight: 'Medianoche', starlight: 'Blanco estelar', cosmic: 'Cósmico', galactic: 'Galáctico', sterling: 'Plata', neon: 'Neón',
   inox: 'Acero inoxidable', inoxidable: 'Acero inoxidable', acero: 'Acero inoxidable',
 };
@@ -186,7 +186,7 @@ const COLOR_NAMES = {
 const APPLE_PART = /^m[a-z0-9]{4}(ll|am|be|e|ae|la|lz|ci|cl)$/;
 const MODELISH = (t) => /\d/.test(t) && /[a-z]/.test(t) && t.length >= 6 && !/^[a-z]{3,}\d{1,2}[a-z]?$/.test(t) && (t.length >= 8 || APPLE_PART.test(t));
 // Colores de dos palabras en los nombres normalizados ("Blanco estelar", "Azul marino") se tratan como uno.
-const MULTI_COLOR = [[/blanco estelar/g, 'starlight'], [/azul marino/g, 'marino'], [/azul cobalto/g, 'cobalt'], [/verde azulado/g, 'teal'], [/verde oliva/g, 'olive'], [/verde salvia/g, 'sage'], [/rojo volcanico/g, 'volcanic'], [/acero inoxidable/g, 'inox']];
+const MULTI_COLOR = [[/mist blue|mist azul|\bmist\b/g, 'azul'], [/deep blue/g, 'azul'], [/sky blue/g, 'celeste'], [/light gold/g, 'gold'], [/blanco estelar/g, 'starlight'], [/azul marino/g, 'marino'], [/azul cobalto/g, 'cobalt'], [/verde azulado/g, 'teal'], [/verde oliva/g, 'olive'], [/verde salvia/g, 'sage'], [/rojo volcanico/g, 'volcanic'], [/acero inoxidable/g, 'inox']];
 // "iPhone 17PROMAX" o "17Pro" se leen como "17 pro max" / "17 pro".
 const colorToks = (name) => MULTI_COLOR.reduce((t, [re, w]) => t.replace(re, w), deaccent(name).toLowerCase()
   .replace(/(\d|\b)promax\b/g, '$1 pro max').replace(/(\d)(pro|max|plus|ultra|air|mini)\b/g, '$1 $2'));
@@ -364,7 +364,7 @@ function bestName(ps) {
   return fallback;
 }
 
-const IMG_RANK = ['jetstereo', 'walmart', 'elektra', 'curacao', 'radioshack', 'tropigas', 'ladylee', 'gallo', 'acosa', 'sycom', 'gamestation', 'diunsa'];
+const IMG_RANK = ['jetstereo', 'walmart', 'elektra', 'curacao', 'radioshack', 'tropigas', 'ladylee', 'gallo', 'acosa', 'sycom', 'gamestation', 'diunsa', 'icell'];
 
 // ---- Fotos ----
 // Color que dice el nombre (o el archivo de la foto) de una oferta: "Negro", "Azul"… o '' si no dice.
@@ -650,7 +650,7 @@ export function buildCatalog(rawByStore, status) {
   return {
     updated: new Date().toISOString(),
     stores: Object.fromEntries(Object.entries(STORES).map(([id, s]) => [id, {
-      name: s.name, site: s.site, count: all.filter((p) => p.store === id).length,
+      name: s.name, site: s.site, count: all.filter((p) => p.store === id).length, ...(s.minor ? { minor: true } : {}),
       ok: status[id]?.ok ?? false, manual: !!status[id]?.manual, updated: status[id]?.updated || null, note: status[id]?.note || '',
     }])),
     categories: CATEGORIES.filter((c) => used.has(c.id)).map(({ id, name, group }) => ({ id, name, group })),

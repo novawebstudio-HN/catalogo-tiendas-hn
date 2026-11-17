@@ -578,6 +578,8 @@ footer .wrap{padding-block:20px 90px}
   }
 
   const STORE_IDS = Object.keys(data.stores).filter(id => data.stores[id].count > 0);
+  // Tiendas pequeñas (minor): sus precios salen en los productos, pero no en el filtro "Tienda".
+  const FILTER_STORES = STORE_IDS.filter(id => !data.stores[id].minor);
   const storeName = (id) => data.stores[id]?.name || id;
   // Si una tienda no se pudo actualizar (o su captura es vieja), sus precios llevan la fecha en que se tomaron.
   const staleSince = (id) => { const u = data.stores[id]?.updated; return u && Date.now() - new Date(u) > 36 * 3600e3 ? new Date(u) : null; };
@@ -851,7 +853,7 @@ footer .wrap{padding-block:20px 90px}
     const pb = priceBuckets(data.products.filter(p => matches(p, 'price')));
     if (pb.length) out.push(drop('price', 'Precio', state.price ? [priceLabel(state.price)] : [], opt('price', '', 'Cualquier precio', null, !state.price, 'radio') + pb.map(b => opt('price', b.id, b.label, null, state.price===b.id, 'radio')).join('')));
     const sc = countBy(data.products.filter(p => matches(p, 'store')), p => p.o.filter(o=>!state.stock||o.a).map(o=>o.s));
-    out.push(drop('store', 'Tienda', [...state.stores].map(storeName), STORE_IDS.map(id => opt('store', id, data.stores[id].name, sc[id]||0, state.stores.has(id), 'checkbox', `<span class="dot" style="background:var(--s-${id})"></span>`)).join('')));
+    out.push(drop('store', 'Tienda', [...state.stores].map(storeName), FILTER_STORES.map(id => opt('store', id, data.stores[id].name, sc[id]||0, state.stores.has(id), 'checkbox', `<span class="dot" style="background:var(--s-${id})"></span>`)).join('')));
     out.push(`<button class="fchip${state.multi ? ' on' : ''}" data-quick="multi">En 2 o más tiendas</button>`);
     out.push(`<button class="fchip${!state.stock ? ' on' : ''}" data-quick="stock">Incluir agotados</button>`);
     // Conserva la posición de la lista abierta al volver a dibujar (marcar una opción no te regresa arriba).
