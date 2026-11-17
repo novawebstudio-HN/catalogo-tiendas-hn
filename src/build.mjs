@@ -65,7 +65,7 @@ const inches = (name) => {
 
 // Núcleo del modelo: se quitan sufijos de región o empaque que no cambian el producto
 // (Samsung UN55U8000FPXPA = UN55U8000F; WA23C3553GWAP = WA23C3553GW).
-const REGION_SUFFIX = /(PXPA|PXZA|PXZX|PXPR|PXPE|PXZS|PXP|PXZ|PX|AP|ESP)$/;
+const REGION_SUFFIX = /(PXPA|PXZA|PXZX|PXPR|PXPE|PXZS|PXP|PXZ|PX|AWP|AP|ESP)$/;
 export function cores(models) {
   const out = new Set();
   for (let m of models) {
@@ -107,6 +107,7 @@ function linked(a, b) {
   if (a.ck && a.ck === b.ck && !a.ck.includes('bundle?')) return true;
   if (a.nk && a.nk === b.nk) return true;
   if (a.sk && a.sk === b.sk) return true;
+  if (a.tk && a.tk === b.tk) return true;
   const fa = a.full || a.cores, fb = b.full || b.cores;
   return fa.some((x) => fb.includes(x));
 }
@@ -344,9 +345,21 @@ export function clean(items) {
       brand = first && p.cat !== 'videojuegos' ? titleBrand(first) : '';
     }
     const models = modelCandidates(p);
-    out.push({ ...p, brand, bk: brandKey(brand), models, cores: cores(models), barcode: (p.barcode || '').replace(/^0+/, ''), gk: p.cat === 'videojuegos' ? gameKey(p.name) : '', ck: p.cat === 'consolas' ? consoleKey(p.name) : '', nk: ['celulares', 'tablets'].includes(p.cat) ? phoneKey(p.name, brand, p.cat) : '', sk: shortKey(p.cat, brand, p.name) });
+    out.push({ ...p, brand, bk: brandKey(brand), models, cores: cores(models), barcode: (p.barcode || '').replace(/^0+/, ''), gk: p.cat === 'videojuegos' ? gameKey(p.name) : '', ck: p.cat === 'consolas' ? consoleKey(p.name) : '', nk: ['celulares', 'tablets'].includes(p.cat) ? phoneKey(p.name, brand, p.cat) : '', sk: shortKey(p.cat, brand, p.name), tk: p.cat === 'televisores' ? tvKey(p.name, p.model, brand) : '' });
   }
   return out;
+}
+
+// Televisores LG que unas tiendas escriben con el código completo (65QNED73ASA) y otras solo con la serie
+// ("TV LG QNED 65 … 73A"): pulgadas + línea + serie.
+export function tvKey(name, model, brand) {
+  if (brandKey(brand) !== 'lg') return '';
+  const s = `${model || ''} ${name}`.toUpperCase().replace(/[\/|,]/g, ' ');
+  const code = s.match(/\b(\d{2})(QNED|NANO|OLED[A-Z]?\d?)(\d{2})([A-Z])/);
+  const tech = code?.[2]?.replace(/^OLED.*/, 'OLED') || (s.match(/\bQNED\b|\bNANO ?CELL\b|\bNANO\b|\bOLED\b/)?.[0] || '').replace(/\s|CELL/g, '');
+  const inch = code?.[1] || (s.match(/(\d{2})\s?(?:"|”|''|PULGADAS|PULG\b)/) || s.match(/\b(?:TV|TELEVISOR|PANTALLA)\D{0,25}?\b(\d{2})\b/) || [])[1];
+  const series = code ? code[3] + code[4] : (s.match(/\b(\d{2}[A-Z])\b/) || [])[1];
+  return tech && inch && series ? `lg|${inch}|${tech}|${series}` : '';
 }
 
 // Mismo producto de computación o accesorio: categoría + marca + modelo corto + color principal.
@@ -366,6 +379,15 @@ function bestName(ps) {
     fallback ||= d;
   }
   return fallback;
+}
+
+// El nombre armado ("Televisor LG 55\" QNED 4K Smart") es igual para modelos distintos (55QNED70B, 55QNED82A):
+// en esas categorías se le agrega el modelo para que no parezcan repetidos.
+const MODEL_IN_NAME = new Set(['televisores', 'refrigeradoras', 'lavadoras', 'aires', 'laptops', 'monitores', 'microondas', 'estufas']);
+function withModel(name, model, cat) {
+  if (!MODEL_IN_NAME.has(cat) || !model || model.length < 5) return name;
+  const plain = (x) => String(x).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return plain(name).includes(plain(model)) ? name : `${name} · ${model}`;
 }
 
 const IMG_RANK = ['jetstereo', 'walmart', 'elektra', 'curacao', 'radioshack', 'tropigas', 'ladylee', 'gallo', 'acosa', 'sycom', 'gamestation', 'diunsa', 'icell', 'arista', 'ioffice', 'kalea'];
@@ -433,6 +455,7 @@ export function group(items) {
     for (const i of idxs) if (items[i].ck && !items[i].ck.includes('bundle?')) (buckets[`c:${items[i].ck}`] ||= []).push(i);
     for (const i of idxs) if (items[i].nk) (buckets[`n:${items[i].nk}`] ||= []).push(i);
     for (const i of idxs) if (items[i].sk) (buckets[`s:${items[i].sk}`] ||= []).push(i);
+    for (const i of idxs) if (items[i].tk) (buckets[`t:${items[i].tk}`] ||= []).push(i);
     for (const arr of Object.values(buckets)) {
       for (let x = 0; x < arr.length; x++) for (let y = x + 1; y < arr.length; y++) {
         if (linked(items[arr[x]], items[arr[y]])) union(arr[x], arr[y]);
@@ -507,7 +530,7 @@ export function group(items) {
     for (let i = specs.length - 1; i >= 0; i--) { const [k, v] = specs[i]; if (!k || !v || k.length > 32 || v.length > 90 || (/[.!]$/.test(v) && v.length > 40)) specs.splice(i, 1); }
     const product = {
       id: `${ps[0].store}-${ps[0].sku || ps[0].url}`.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 60),
-      c: ps[0].cat, b: ps.find((p) => p.brand)?.brand || '', n: bestName(ps), on: [...new Set(ps.map((p) => p.name.replace(/\s+/g, ' ').trim()))].join(' | ').slice(0, 180),
+      c: ps[0].cat, b: ps.find((p) => p.brand)?.brand || '', n: withModel(bestName(ps), model, ps[0].cat), on: [...new Set(ps.map((p) => p.name.replace(/\s+/g, ' ').trim()))].join(' | ').slice(0, 180),
       m: model, i: pics[0] || '', ii: pics, o: offers,
     };
     Object.defineProperty(product, 'det', { value: { d: desc, s: specs, g: gallery }, enumerable: false });

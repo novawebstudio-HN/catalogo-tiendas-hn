@@ -120,3 +120,15 @@ test('dos productos con el mismo código de tienda reciben claves de oferta dist
   const ks = ps.flatMap((p) => p.o.map((o) => o.k));
   assert.equal(new Set(ks).size, 2);
 });
+
+test('LG QNED: la misma TV con el código completo o solo con la serie es una tarjeta; series distintas, no', () => {
+  const ps = build([
+    item('diunsa', 'TV LED LG 65" 65QNED73ASA UHD 4K THINQ', 16590, { cat: 'televisores', brand: 'LG', model: '65QNED73ASAAWP' }),
+    item('ladylee', 'TV LG QNED 65 SMART AI THINQ 4K 73A', 17995, { cat: 'televisores', brand: 'LG' }),
+    item('diunsa', 'TV QNED LG 65" 65QNED70BSA UHD 4K THINQ', 16990, { cat: 'televisores', brand: 'LG', model: '65QNED70BSAAWP' }),
+  ]);
+  assert.equal(ps.length, 2);
+  const t73 = ps.find((p) => /73/.test(p.n));
+  assert.deepEqual(t73.o.map((o) => o.s).sort(), ['diunsa', 'ladylee']);
+  assert.notEqual(ps[0].n, ps[1].n, 'el nombre dice el modelo');
+});
