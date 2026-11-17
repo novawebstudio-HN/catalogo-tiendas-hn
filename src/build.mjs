@@ -329,6 +329,8 @@ export function clean(items) {
     if (/\bcombo\b/i.test(name) && /\+/.test(name) && !['consolas', 'perifericos'].includes(p.cat)) p.cat = 'otros';
     // Más barato que lo normal en su categoría: casi siempre es un accesorio de ese producto.
     if (p.price < minPrice(p.cat)) p.cat = elsewhere();
+    // Motos: fuera del catálogo (no son tecnología ni electrodomésticos).
+    if (p.cat === 'motos') continue;
     if (p.price < minPrice(p.cat)) continue;
     // "Otros" es solo tecnología y electrodomésticos: lo que no se enchufa ni lleva batería no entra.
     if (p.cat === 'otros' && NON_TECH_RE.test(name)) continue;

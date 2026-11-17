@@ -30,7 +30,6 @@ export const CATEGORIES = [
   { id: 'camas', name: 'Camas y colchones', group: 'Hogar' },
   { id: 'freidoras', name: 'Freidoras de aire', group: 'Hogar' },
   { id: 'licuadoras', name: 'Licuadoras y cafeteras', group: 'Hogar', min: 500 },
-  { id: 'motos', name: 'Motos', group: 'Vehículos', min: 10000 },
   // Todo lo que la tienda vende en sus secciones de tecnología, electro y hogar y no cae en una categoría de arriba:
   // no se pierde y se encuentra con la búsqueda.
   { id: 'otros', name: 'Otros de tecnología y hogar', group: 'Otros', min: 50 },
@@ -39,7 +38,7 @@ export const CATEGORIES = [
 export const PRECISE_CATS = new Set(['computadoras', 'perifericos', 'almacenamiento', 'componentes', 'redes', 'camaras', 'sillas', 'pequenos', 'energia', 'otros']);
 // Fuera del catálogo: lo que no se enchufa ni lleva batería (papelería, tinta y tóner, fundas y micas, ropa de cama,
 // utensilios de cocina, mochilas, juguetes, decoración, muebles…). Solo se aplica a lo que quedó en "Otros".
-export const NON_TECH_RE = /\b(papel|resma|cuaderno|libreta|l[aá]pi(z|ces)|lapicero|bol[ií]grafo|marcador(es)?|crayon(es)?|tijera|pegamento|folder|agenda|tinta|t[oó]ner|cartucho|cinta|cabezal|funda|estuche|mica|cobertor|skins?|case|protector\s+de\s+pantalla|vidrio\s+templado|sticker|calcoman[ií]a|llavero|mochila|maleta|bolso|bolsa|lonchera|botella|bote|vaso|taza|termo|sart[eé]n|cubiertos?|vajilla|toalla|s[aá]bana|almohada|coj[ií]n|edred[oó]n|manta|cortina|alfombra|juguete|mu[ñn]eca|peluche|figura|amiibo|rompecabezas|bicicleta|pelota|bal[oó]n|camisa|zapato|tenis|gorra|decoraci[oó]n|decorativ[oa]|adorno|maceta|orqu[ií]dea|artificial|vela|cuadro|retratera|ropero|sof[aá]|sill[oó]n|mesa|mueble|organizador|casco|caja\s+de|olla|cuchillo|tabla|recipiente|contenedor|guante|sub\b)/i;
+export const NON_TECH_RE = /\b(motocicleta|moto|cuatrimoto|mototaxi|scooter\s+de\s+gasolina|papel|resma|cuaderno|libreta|l[aá]pi(z|ces)|lapicero|bol[ií]grafo|marcador(es)?|crayon(es)?|tijera|pegamento|folder|agenda|tinta|t[oó]ner|cartucho|cinta|cabezal|funda|estuche|mica|cobertor|skins?|case|protector\s+de\s+pantalla|vidrio\s+templado|sticker|calcoman[ií]a|llavero|mochila|maleta|bolso|bolsa|lonchera|botella|bote|vaso|taza|termo|sart[eé]n|cubiertos?|vajilla|toalla|s[aá]bana|almohada|coj[ií]n|edred[oó]n|manta|cortina|alfombra|juguete|mu[ñn]eca|peluche|figura|amiibo|rompecabezas|bicicleta|pelota|bal[oó]n|camisa|zapato|tenis|gorra|decoraci[oó]n|decorativ[oa]|adorno|maceta|orqu[ií]dea|artificial|vela|cuadro|retratera|ropero|sof[aá]|sill[oó]n|mesa|mueble|organizador|casco|caja\s+de|olla|cuchillo|tabla|recipiente|contenedor|guante|sub\b)/i;
 
 // El orden define cómo se listan las tiendas en la página.
 export const STORES = {
