@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { CATEGORIES, STORES } from './taxonomy.mjs';
 import { colorOfText } from './build.mjs';
+import { loadRegistry, saveRegistry, stableSlugs, resolveMoved } from './urls.mjs';
 
 const SITE = (process.env.SITE_URL || 'https://vitrinahn.shop').replace(/\/$/, '');
 const catalog = JSON.parse(await readFile('site/catalog.json', 'utf8'));
@@ -116,12 +117,20 @@ for (const [key, items] of groups) {
   for (const p of items) modelOf.set(p, m);
 }
 const models = [...new Set(modelOf.values())];
-const prodUrl = (p, up) => (modelOf.has(p) ? `${up}m/${modelOf.get(p).slug}/` : `${up}p/${productSlug(p)}/`);
+// Direcciones estables (src/urls.mjs): se conservan aunque cambie el nombre o el producto se reagrupe.
+const reg = await loadRegistry();
+const todayN = catalog.today ?? Math.floor((Date.now() - 6 * 3600e3 - Date.UTC(2026, 0, 1)) / 864e5);
+const pSlugs = stableSlugs(products.map((p) => ({ keys: p.o.map((o) => o.k).filter(Boolean), fresh: productSlug(p), cat: p.c })), reg, 'p', todayN);
+const slugOfP = new Map(products.map((p, i) => [p, pSlugs[i]]));
+const pslug = (p) => slugOfP.get(p) || productSlug(p);
+const mSlugs = stableSlugs(models.map((m) => ({ keys: m.items.flatMap((p) => p.o.map((o) => o.k)).filter(Boolean), fresh: m.slug, cat: m.c })), reg, 'm', todayN);
+models.forEach((m, i) => { m.slug = mSlugs[i]; });
+const prodUrl = (p, up) => (modelOf.has(p) ? `${up}m/${modelOf.get(p).slug}/` : `${up}p/${pslug(p)}/`);
 const variantLabel = (p, m) => (p.n.startsWith(m.name) && p.n.slice(m.name.length).replace(/^\s*·\s*/, '')) || [p.cp, p.cl].filter(Boolean).join(' · ') || p.n;
 
 function card(p, up, label) {
   const b = bestOf(p);
-  return `<li><a href="${up}p/${productSlug(p)}/">${p.t ? `<img src="${up}${thumb(p)}" alt="${esc(p.n)}" loading="lazy" width="200" height="200">` : ''}<span class="n">${esc(label || p.n)}</span><span class="p">${money(b.p)}</span><span class="s">${p.o.length > 1 ? `En ${p.o.length} tiendas · más barato en ${esc(storeName(b.s))}` : `En ${esc(storeName(b.s))}`}</span></a></li>`;
+  return `<li><a href="${up}p/${pslug(p)}/">${p.t ? `<img src="${up}${thumb(p)}" alt="${esc(p.n)}" loading="lazy" width="200" height="200">` : ''}<span class="n">${esc(label || p.n)}</span><span class="p">${money(b.p)}</span><span class="s">${p.o.length > 1 ? `En ${p.o.length} tiendas · más barato en ${esc(storeName(b.s))}` : `En ${esc(storeName(b.s))}`}</span></a></li>`;
 }
 function modelCard(m, up) {
   const all = m.items.flatMap((p) => p.o.map((o) => ({ ...o, p0: p })));
@@ -138,7 +147,7 @@ function cardsFor(list, up, max, skip = 0) {
     const m = modelOf.get(p);
     if (m) { if (seen.has(m)) continue; seen.add(m); }
     if (n++ < skip) continue;
-    if (m) { out.push(modelCard(m, up)); urls.push(`${SITE}/m/${m.slug}/`); } else { out.push(card(p, up)); urls.push(`${SITE}/p/${productSlug(p)}/`); }
+    if (m) { out.push(modelCard(m, up)); urls.push(`${SITE}/m/${m.slug}/`); } else { out.push(card(p, up)); urls.push(`${SITE}/p/${pslug(p)}/`); }
     if (out.length >= max) break;
   }
   return { html: out.join(''), shown: out.length, total: new Set(list.map((p) => modelOf.get(p) || p)).size, urls };
@@ -252,7 +261,7 @@ for (const m of models) {
 <p class="price">Desde ${money(best.b.p)}</p><p class="where">Más barato en ${esc(storeName(best.b.s))} · ${esc(variantLabel(best.p, m))}</p>
 <p><a class="cta" href="../../#p/${encodeURIComponent(pkey(best.p))}">Comparar y ver historial</a></p></div></div>
 <h2>Precio de cada versión del ${esc(m.name)}</h2>
-<table><thead><tr><th>Versión</th><th>Precio más bajo</th><th>Tienda</th><th class="h">Tiendas</th></tr></thead><tbody>${rows.map(({ p, b }) => `<tr class="${p === best.p ? 'best' : ''}"><td><a href="../../p/${productSlug(p)}/">${esc(variantLabel(p, m))}</a></td><td class="num"><strong>${money(b.p)}</strong></td><td>${esc(storeName(b.s))}</td><td class="num h">${p.o.length}</td></tr>`).join('')}</tbody></table>
+<table><thead><tr><th>Versión</th><th>Precio más bajo</th><th>Tienda</th><th class="h">Tiendas</th></tr></thead><tbody>${rows.map(({ p, b }) => `<tr class="${p === best.p ? 'best' : ''}"><td><a href="../../p/${pslug(p)}/">${esc(variantLabel(p, m))}</a></td><td class="num"><strong>${money(b.p)}</strong></td><td>${esc(storeName(b.s))}</td><td class="num h">${p.o.length}</td></tr>`).join('')}</tbody></table>
 <p class="note">Precios referenciales tomados de cada tienda el ${esc(updatedText)}. El precio válido es el que muestra la tienda al comprar.</p>
 ${faq(pairs)}`;
   const jsonld = { '@context': 'https://schema.org', '@graph': [
@@ -265,7 +274,7 @@ ${faq(pairs)}`;
 // ---- Productos ----
 let n = 0, noindexed = 0;
 for (const p of products) {
-  const slug = productSlug(p);
+  const slug = pslug(p);
   const m = modelOf.get(p);
   const offers = [...p.o].sort((a, b) => (b.a - a.a) || (a.p - b.p));
   const b = bestOf(p);
@@ -328,9 +337,26 @@ ${related.length ? `<h2>Otros ${esc(catName(p.c).toLowerCase())} ${esc(p.b)}</h2
   const body = `<p class="crumb"><a href="../">Inicio</a> › Dónde está más barato</p>
 <h1>¿Dónde está más barato? Las mayores diferencias de precio en Honduras</h1>
 <p class="lead">El mismo producto, en la tienda más barata y en la más cara. Actualizado el ${esc(updatedText)}.</p>
-<table><thead><tr><th>Producto</th><th>Más barato</th><th class="h">Más caro</th><th>Ahorras</th></tr></thead><tbody>${gaps.map(({ p, lo, hi, gap }) => { const b = bestOf(p); return `<tr><td><a href="../p/${productSlug(p)}/">${esc(p.n)}</a></td><td class="num">${money(lo)}<br><span class="s" style="color:var(--muted);font-size:13px">${esc(storeName(b.s))}</span></td><td class="num h">${money(hi)}</td><td class="num"><strong>${money(gap)}</strong></td></tr>`; }).join('')}</tbody></table>`;
+<table><thead><tr><th>Producto</th><th>Más barato</th><th class="h">Más caro</th><th>Ahorras</th></tr></thead><tbody>${gaps.map(({ p, lo, hi, gap }) => { const b = bestOf(p); return `<tr><td><a href="../p/${pslug(p)}/">${esc(p.n)}</a></td><td class="num">${money(lo)}<br><span class="s" style="color:var(--muted);font-size:13px">${esc(storeName(b.s))}</span></td><td class="num h">${money(hi)}</td><td class="num"><strong>${money(gap)}</strong></td></tr>`; }).join('')}</tbody></table>`;
   await write('mas-barato/', page({ path: 'mas-barato/', title, desc, body, jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, url: `${SITE}/mas-barato/` }, depth: 1 }), '0.9');
 }
+
+// ---- Direcciones viejas: redirigen a la nueva (o a la categoría si el producto ya no está). No van al sitemap. ----
+let redirects = 0;
+for (const kind of ['p', 'm']) {
+  for (const old of Object.keys(reg[kind]?.moved || {})) {
+    const dest = resolveMoved(reg, kind, old);
+    if (!dest) continue;
+    const to = dest.slug ? `${SITE}/${kind}/${dest.slug}/` : `${SITE}/${cats.some((c) => c.id === dest.cat) ? `${dest.cat}/` : ''}`;
+    await mkdir(`site/${kind}/${old}`, { recursive: true });
+    await writeFile(`site/${kind}/${old}/index.html`, `<!doctype html><html lang="es-HN"><head><meta charset="utf-8"><title>Vitrina HN</title><link rel="canonical" href="${to}"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p><a href="${to}">Este producto cambió de dirección: ir a la página</a></p></body></html>`);
+    redirects++;
+  }
+}
+await saveRegistry(reg);
+// El comparador usa la misma dirección para el botón de compartir (u = solo si es distinta a la de siempre).
+for (const p of products) { const u = slugOfP.get(p); if (u && u !== productSlug(p)) p.u = u; else delete p.u; }
+await writeFile('site/catalog.json', JSON.stringify(catalog));
 
 await writeFile('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -340,4 +366,4 @@ ${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.mod || today}</lastmod><
 // Buscadores sí; rastreadores que copian sitios para entrenar IA o para revender datos, no.
 const NO_BOTS = ['GPTBot', 'ChatGPT-User', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Bytespider', 'PerplexityBot', 'Amazonbot', 'Applebot-Extended', 'meta-externalagent', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'cohere-ai', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot', 'PetalBot'];
 await writeFile('site/robots.txt', `User-agent: *\nAllow: /\nDisallow: /captura/\nDisallow: /details/\nDisallow: /calidad/\n\n${NO_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join('\n')}\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`SEO: ${cats.length} categorías, ${brandPages.length} marcas, ${models.length} modelos, ${n} productos (${noindexed} con noindex); sitemap con ${urls.length} URLs (${SITE}).`);
+console.log(`SEO: ${cats.length} categorías, ${brandPages.length} marcas, ${models.length} modelos, ${n} productos (${noindexed} con noindex); sitemap con ${urls.length} URLs (${SITE}); ${redirects} direcciones viejas redirigidas.`);
