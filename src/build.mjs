@@ -640,6 +640,13 @@ export function buildCatalog(rawByStore, status) {
       }
     }
   }
+  // Cada oferta necesita un código único (historial, alertas, enlaces). Algunas tiendas repiten el mismo código en
+  // páginas distintas (La Curacao: varios juegos de sábanas con el mismo número): la repetida usa la huella de su URL.
+  const keys = new Set();
+  for (const p of products) for (const o of p.o) {
+    if (keys.has(o.k)) o.k = `${o.s}:u${createHash('sha1').update(String(o.u)).digest('hex').slice(0, 10)}`;
+    keys.add(o.k);
+  }
   return {
     updated: new Date().toISOString(),
     stores: Object.fromEntries(Object.entries(STORES).map(([id, s]) => [id, {
