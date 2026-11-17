@@ -39,7 +39,7 @@ const COLORS = {
   dorado: 'Dorado', dorada: 'Dorado', oro: 'Dorado', gold: 'Dorado', gld: 'Dorado', champagne: 'Champagne',
   amarillo: 'Amarillo', amarilla: 'Amarillo', yellow: 'Amarillo', naranja: 'Naranja', orange: 'Naranja',
   cafe: 'Café', beige: 'Beige', crema: 'Crema', cream: 'Crema', arena: 'Arena', sand: 'Arena', turquesa: 'Turquesa', aqua: 'Aqua',
-  titanio: 'Titanio', titanium: 'Titanio', camuflaje: 'Camuflaje',
+  titanio: 'Titanio', titanium: 'Titanio', camuflaje: 'Camuflaje', burgundy: 'Vino', glacier: 'Celeste', mist: 'Azul',
 };
 // Un color puede venir con adjetivo ("Titanium Black", "Negro Medianoche", "Light Gold"): se toma el principal.
 // Abreviaturas y colores cortados que usan algunas tiendas ("SILVE", "ORANG", "BLU", "CMO" = Cosmic Orange).

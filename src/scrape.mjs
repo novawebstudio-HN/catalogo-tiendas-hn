@@ -13,6 +13,7 @@ import { scrapeRadioShack } from './stores/radioshack.mjs';
 import { scrapeAcosa } from './stores/acosa.mjs';
 import { scrapeGameStation } from './stores/gamestation.mjs';
 import { scrapeSycom } from './stores/sycom.mjs';
+import { scrapeICell } from './stores/icell.mjs';
 import { buildCatalog } from './build.mjs';
 import { loadHistory, updateHistory, applyStats, writeDetails, saveHistory } from './history.mjs';
 
@@ -26,7 +27,7 @@ const politeFetch = (url, opts = {}) => fetch(url, {
 const SCRAPERS = {
   diunsa: scrapeDiunsa, curacao: scrapeCuracao, elektra: scrapeElektra,
   ladylee: scrapeLadyLee, walmart: scrapeWalmart, gallo: scrapeGallo, radioshack: scrapeRadioShack,
-  acosa: scrapeAcosa, gamestation: scrapeGameStation, sycom: scrapeSycom,
+  acosa: scrapeAcosa, gamestation: scrapeGameStation, sycom: scrapeSycom, icell: scrapeICell,
 };
 const NOTES = {
     acosa: 'Precios de una captura desde Honduras.',
