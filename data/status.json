@@ -1,8 +1,8 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-11-19T09:20:15.504Z",
-    "count": 1870,
+    "updated": "2026-11-19T11:20:23.448Z",
+    "count": 1826,
     "note": ""
   },
   "curacao": {
@@ -14,26 +14,26 @@
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-11-19T09:18:43.376Z",
+    "updated": "2026-11-19T11:18:50.889Z",
     "count": 363,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-11-19T09:19:39.468Z",
+    "updated": "2026-11-19T11:19:32.676Z",
     "count": 1102,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-11-19T09:18:22.634Z",
-    "count": 490,
+    "updated": "2026-11-19T11:18:44.404Z",
+    "count": 519,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-11-19T09:21:27.541Z",
-    "count": 375,
+    "updated": "2026-11-19T11:23:59.064Z",
+    "count": 377,
     "note": ""
   },
   "radioshack": {
@@ -52,37 +52,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-11-19T09:22:07.306Z",
+    "updated": "2026-11-19T11:22:09.063Z",
     "count": 3029,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-11-19T09:19:20.809Z",
+    "updated": "2026-11-19T11:19:24.718Z",
     "count": 2113,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-11-19T09:18:09.019Z",
+    "updated": "2026-11-19T11:18:10.705Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-11-19T09:18:09.072Z",
+    "updated": "2026-11-19T11:18:10.479Z",
     "count": 186,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-11-19T09:18:09.193Z",
+    "updated": "2026-11-19T11:18:10.912Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-11-19T09:18:14.114Z",
+    "updated": "2026-11-19T11:18:14.419Z",
     "count": 64,
     "note": ""
   }
