@@ -1,38 +1,38 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-11-21T06:20:22.168Z",
-    "count": 1829,
+    "updated": "2026-11-21T09:20:24.964Z",
+    "count": 1873,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-11-21T06:20:12.855Z",
+    "updated": "2026-11-21T09:23:17.616Z",
     "count": 1913,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-11-21T06:18:26.568Z",
+    "updated": "2026-11-21T09:18:18.952Z",
     "count": 365,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-11-21T06:19:40.030Z",
-    "count": 1121,
+    "updated": "2026-11-21T09:19:33.541Z",
+    "count": 1119,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-11-21T06:18:38.022Z",
+    "updated": "2026-11-21T09:18:26.920Z",
     "count": 518,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-11-21T06:25:03.940Z",
-    "count": 387,
+    "updated": "2026-11-21T09:22:13.815Z",
+    "count": 388,
     "note": ""
   },
   "radioshack": {
@@ -51,37 +51,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-11-21T06:23:12.109Z",
+    "updated": "2026-11-21T09:22:05.262Z",
     "count": 3029,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-11-21T06:19:25.485Z",
+    "updated": "2026-11-21T09:19:20.882Z",
     "count": 2079,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-11-21T06:18:10.322Z",
+    "updated": "2026-11-21T09:18:10.348Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-11-21T06:18:10.575Z",
+    "updated": "2026-11-21T09:18:10.309Z",
     "count": 186,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-11-21T06:18:11.112Z",
+    "updated": "2026-11-21T09:18:10.482Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-11-21T06:18:15.030Z",
+    "updated": "2026-11-21T09:18:15.144Z",
     "count": 61,
     "note": ""
   }
