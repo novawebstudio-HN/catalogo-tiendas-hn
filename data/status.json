@@ -1,39 +1,38 @@
 {
   "diunsa": {
-    "ok": false,
-    "updated": "2026-11-24T11:20:31.849Z",
-    "count": 1862,
-    "note": "",
-    "error": "fetch failed (ETIMEDOUT )"
+    "ok": true,
+    "updated": "2026-11-25T06:20:22.528Z",
+    "count": 1856,
+    "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-11-24T17:43:11.832Z",
+    "updated": "2026-11-25T06:23:40.170Z",
     "count": 1609,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-11-24T17:37:40.500Z",
+    "updated": "2026-11-25T06:18:18.372Z",
     "count": 365,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-11-24T17:38:45.423Z",
-    "count": 1116,
+    "updated": "2026-11-25T06:19:30.407Z",
+    "count": 1112,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-11-24T17:37:45.604Z",
-    "count": 527,
+    "updated": "2026-11-25T06:18:26.178Z",
+    "count": 522,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-11-24T17:40:38.969Z",
-    "count": 385,
+    "updated": "2026-11-25T06:22:23.931Z",
+    "count": 387,
     "note": ""
   },
   "radioshack": {
@@ -46,44 +45,44 @@
   "acosa": {
     "ok": true,
     "manual": true,
-    "updated": "2026-11-24T00:05:38.877Z",
-    "count": 1943,
+    "updated": "2026-11-24T21:06:32.429Z",
+    "count": 1944,
     "note": "Precios de una captura desde Honduras."
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-11-24T17:42:05.430Z",
+    "updated": "2026-11-25T06:22:58.088Z",
     "count": 3029,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-11-24T17:38:50.640Z",
-    "count": 2085,
+    "updated": "2026-11-25T06:19:26.687Z",
+    "count": 2089,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-11-24T17:37:21.188Z",
+    "updated": "2026-11-25T06:18:11.481Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-11-24T17:37:21.091Z",
+    "updated": "2026-11-25T06:18:11.505Z",
     "count": 186,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-11-24T17:37:21.124Z",
+    "updated": "2026-11-25T06:18:11.690Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-11-24T17:37:26.765Z",
-    "count": 58,
+    "updated": "2026-11-25T06:18:16.174Z",
+    "count": 57,
     "note": ""
   }
 }
