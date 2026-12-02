@@ -1,38 +1,38 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-12-02T06:20:27.120Z",
-    "count": 1821,
+    "updated": "2026-12-02T09:20:39.130Z",
+    "count": 1873,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-12-02T06:23:23.133Z",
+    "updated": "2026-12-02T09:24:25.530Z",
     "count": 1467,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-12-02T06:18:18.203Z",
+    "updated": "2026-12-02T09:18:33.233Z",
     "count": 366,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-12-02T06:19:36.299Z",
-    "count": 1136,
+    "updated": "2026-12-02T09:19:34.819Z",
+    "count": 1131,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-12-02T06:18:24.262Z",
-    "count": 511,
+    "updated": "2026-12-02T09:18:46.091Z",
+    "count": 507,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-12-02T06:21:18.271Z",
-    "count": 376,
+    "updated": "2026-12-02T09:21:17.751Z",
+    "count": 383,
     "note": ""
   },
   "radioshack": {
@@ -51,37 +51,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-12-02T06:22:19.228Z",
+    "updated": "2026-12-02T09:21:45.811Z",
     "count": 3028,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-12-02T06:19:23.817Z",
+    "updated": "2026-12-02T09:19:19.954Z",
     "count": 2063,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-12-02T06:18:10.955Z",
+    "updated": "2026-12-02T09:18:13.464Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-12-02T06:18:10.927Z",
+    "updated": "2026-12-02T09:18:13.518Z",
     "count": 186,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-12-02T06:18:11.254Z",
+    "updated": "2026-12-02T09:18:13.728Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-12-02T06:18:15.482Z",
+    "updated": "2026-12-02T09:18:18.221Z",
     "count": 61,
     "note": ""
   }
