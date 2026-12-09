@@ -1,38 +1,38 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-12-09T06:20:01.939Z",
-    "count": 1795,
+    "updated": "2026-12-09T09:20:06.218Z",
+    "count": 1839,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-12-09T06:23:05.619Z",
-    "count": 1357,
+    "updated": "2026-12-09T09:24:33.252Z",
+    "count": 1358,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-12-09T06:18:19.521Z",
+    "updated": "2026-12-09T09:18:14.454Z",
     "count": 362,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-12-09T06:19:37.334Z",
-    "count": 1213,
+    "updated": "2026-12-09T09:19:36.007Z",
+    "count": 1214,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-12-09T06:18:23.701Z",
-    "count": 487,
+    "updated": "2026-12-09T09:18:18.166Z",
+    "count": 474,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-12-09T06:21:11.888Z",
-    "count": 370,
+    "updated": "2026-12-09T09:21:07.944Z",
+    "count": 369,
     "note": ""
   },
   "radioshack": {
@@ -51,37 +51,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-12-09T06:22:12.650Z",
+    "updated": "2026-12-09T09:21:49.602Z",
     "count": 3028,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-12-09T06:19:17.361Z",
+    "updated": "2026-12-09T09:19:11.929Z",
     "count": 2075,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-12-09T06:18:07.564Z",
+    "updated": "2026-12-09T09:18:04.523Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-12-09T06:18:07.596Z",
+    "updated": "2026-12-09T09:18:04.642Z",
     "count": 186,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-12-09T06:18:07.985Z",
+    "updated": "2026-12-09T09:18:05.065Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-12-09T06:18:12.083Z",
+    "updated": "2026-12-09T09:18:09.320Z",
     "count": 62,
     "note": ""
   }
