@@ -1,45 +1,44 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-12-09T09:20:06.218Z",
-    "count": 1839,
+    "updated": "2026-12-09T11:20:12.444Z",
+    "count": 1797,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-12-09T09:24:33.252Z",
+    "updated": "2026-12-09T11:19:24.455Z",
     "count": 1358,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
     "ok": true,
-    "updated": "2026-12-09T09:18:14.454Z",
+    "updated": "2026-12-09T11:18:29.136Z",
     "count": 362,
     "note": ""
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-12-09T09:19:36.007Z",
+    "updated": "2026-12-09T11:19:34.088Z",
     "count": 1214,
     "note": ""
   },
   "walmart": {
     "ok": true,
-    "updated": "2026-12-09T09:18:18.166Z",
-    "count": 474,
+    "updated": "2026-12-09T11:18:38.997Z",
+    "count": 424,
     "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-12-09T09:21:07.944Z",
+    "updated": "2026-12-09T11:21:19.734Z",
     "count": 369,
     "note": ""
   },
   "radioshack": {
     "ok": true,
-    "manual": true,
-    "updated": "2026-12-08T18:33:28.038Z",
-    "count": 654,
+    "updated": "2026-12-09T11:24:28.970Z",
+    "count": 642,
     "note": "Precios de una captura desde Honduras."
   },
   "acosa": {
@@ -51,37 +50,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-12-09T09:21:49.602Z",
+    "updated": "2026-12-09T11:21:48.624Z",
     "count": 3028,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-12-09T09:19:11.929Z",
+    "updated": "2026-12-09T11:19:21.717Z",
     "count": 2075,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-12-09T09:18:04.523Z",
+    "updated": "2026-12-09T11:18:11.021Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-12-09T09:18:04.642Z",
+    "updated": "2026-12-09T11:18:11.164Z",
     "count": 186,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-12-09T09:18:05.065Z",
+    "updated": "2026-12-09T11:18:11.251Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-12-09T09:18:09.320Z",
+    "updated": "2026-12-09T11:18:16.357Z",
     "count": 62,
     "note": ""
   }
