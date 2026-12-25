@@ -1,87 +1,88 @@
 {
   "diunsa": {
     "ok": true,
-    "updated": "2026-12-24T13:47:03.041Z",
-    "count": 1801,
+    "updated": "2026-12-25T13:39:38.904Z",
+    "count": 1831,
     "note": ""
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-12-24T13:51:22.957Z",
-    "count": 1293,
+    "updated": "2026-12-25T13:43:48.494Z",
+    "count": 1283,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
-    "ok": true,
+    "ok": false,
     "updated": "2026-12-24T13:45:31.783Z",
     "count": 355,
-    "note": ""
+    "note": "",
+    "error": "Unexpected token '<', \"<html styl\"... is not valid JSON"
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-12-24T13:46:33.907Z",
-    "count": 1195,
+    "updated": "2026-12-25T13:39:30.011Z",
+    "count": 1194,
     "note": ""
   },
   "walmart": {
-    "ok": false,
-    "updated": "2026-12-23T13:39:14.847Z",
-    "count": 486,
-    "note": "",
-    "error": "Walmart /13/109/ HTTP 500"
+    "ok": true,
+    "updated": "2026-12-25T13:38:10.753Z",
+    "count": 492,
+    "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-12-24T14:17:19.929Z",
-    "count": 354,
+    "updated": "2026-12-25T13:41:32.978Z",
+    "count": 364,
     "note": ""
   },
   "radioshack": {
     "ok": true,
-    "updated": "2026-12-24T13:51:53.537Z",
-    "count": 615,
+    "manual": true,
+    "updated": "2026-12-24T20:48:05.428Z",
+    "count": 621,
     "note": "Precios de una captura desde Honduras."
   },
   "acosa": {
     "ok": true,
     "manual": true,
-    "updated": "2026-12-24T11:32:47.412Z",
+    "updated": "2026-12-24T20:45:53.031Z",
     "count": 2066,
     "note": "Precios de una captura desde Honduras."
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-12-24T13:48:37.369Z",
+    "updated": "2026-12-25T13:42:03.645Z",
     "count": 3028,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-12-24T13:46:25.468Z",
-    "count": 2132,
+    "updated": "2026-12-25T13:38:59.710Z",
+    "count": 2137,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-12-24T13:45:05.757Z",
+    "updated": "2026-12-25T13:37:53.805Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-12-24T13:45:05.844Z",
+    "updated": "2026-12-25T13:37:53.805Z",
     "count": 197,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-12-24T13:45:05.860Z",
+    "updated": "2026-12-25T13:37:53.805Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-12-24T13:45:10.458Z",
+    "updated": "2026-12-25T13:37:58.172Z",
     "count": 70,
     "note": ""
   }
