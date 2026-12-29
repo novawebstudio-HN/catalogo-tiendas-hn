@@ -8,9 +8,8 @@
   },
   "curacao": {
     "ok": true,
-    "manual": true,
-    "updated": "2026-12-28T12:59:19.828Z",
-    "count": 1314,
+    "updated": "2026-12-29T15:03:23.202Z",
+    "count": 1294,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
@@ -22,21 +21,20 @@
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-12-28T16:29:48.993Z",
-    "count": 1186,
+    "updated": "2026-12-29T14:58:03.535Z",
+    "count": 1173,
     "note": ""
   },
   "walmart": {
-    "ok": false,
-    "updated": "2026-12-27T13:06:10.100Z",
-    "count": 481,
-    "note": "",
-    "error": "Walmart /13/112/ HTTP 500"
+    "ok": true,
+    "updated": "2026-12-29T14:56:58.126Z",
+    "count": 492,
+    "note": ""
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-12-28T16:35:23.779Z",
-    "count": 345,
+    "updated": "2026-12-29T15:00:19.050Z",
+    "count": 351,
     "note": ""
   },
   "radioshack": {
@@ -55,37 +53,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-12-28T16:31:52.572Z",
+    "updated": "2026-12-29T15:01:13.584Z",
     "count": 3028,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-12-28T16:29:37.568Z",
-    "count": 2131,
+    "updated": "2026-12-29T14:57:45.586Z",
+    "count": 2125,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-12-28T16:28:16.651Z",
+    "updated": "2026-12-29T14:56:29.194Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-12-28T16:28:17.064Z",
+    "updated": "2026-12-29T14:56:29.324Z",
     "count": 197,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-12-28T16:28:17.001Z",
+    "updated": "2026-12-29T14:56:29.223Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-12-28T16:28:22.621Z",
+    "updated": "2026-12-29T14:56:34.333Z",
     "count": 70,
     "note": ""
   }
