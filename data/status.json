@@ -8,8 +8,8 @@
   },
   "curacao": {
     "ok": true,
-    "updated": "2026-12-29T15:03:23.202Z",
-    "count": 1294,
+    "updated": "2026-12-30T14:18:21.769Z",
+    "count": 1300,
     "note": "Precios de una captura desde Honduras."
   },
   "elektra": {
@@ -21,27 +21,27 @@
   },
   "ladylee": {
     "ok": true,
-    "updated": "2026-12-29T14:58:03.535Z",
-    "count": 1173,
+    "updated": "2026-12-30T14:13:46.318Z",
+    "count": 1175,
     "note": ""
   },
   "walmart": {
-    "ok": true,
+    "ok": false,
     "updated": "2026-12-29T14:56:58.126Z",
     "count": 492,
-    "note": ""
+    "note": "",
+    "error": "Walmart /13/107/507/ HTTP 500"
   },
   "gallo": {
     "ok": true,
-    "updated": "2026-12-29T15:00:19.050Z",
-    "count": 351,
+    "updated": "2026-12-30T14:19:32.716Z",
+    "count": 355,
     "note": ""
   },
   "radioshack": {
     "ok": true,
-    "manual": true,
-    "updated": "2026-12-28T12:59:54.961Z",
-    "count": 620,
+    "updated": "2026-12-30T14:17:24.409Z",
+    "count": 643,
     "note": "Precios de una captura desde Honduras."
   },
   "acosa": {
@@ -53,37 +53,37 @@
   },
   "gamestation": {
     "ok": true,
-    "updated": "2026-12-29T15:01:13.584Z",
+    "updated": "2026-12-30T14:15:51.912Z",
     "count": 3028,
     "note": ""
   },
   "sycom": {
     "ok": true,
-    "updated": "2026-12-29T14:57:45.586Z",
+    "updated": "2026-12-30T14:13:46.615Z",
     "count": 2125,
     "note": ""
   },
   "arista": {
     "ok": true,
-    "updated": "2026-12-29T14:56:29.194Z",
+    "updated": "2026-12-30T14:12:26.926Z",
     "count": 47,
     "note": ""
   },
   "icell": {
     "ok": true,
-    "updated": "2026-12-29T14:56:29.324Z",
+    "updated": "2026-12-30T14:12:27.113Z",
     "count": 197,
     "note": ""
   },
   "ioffice": {
     "ok": true,
-    "updated": "2026-12-29T14:56:29.223Z",
+    "updated": "2026-12-30T14:12:27.099Z",
     "count": 76,
     "note": ""
   },
   "kalea": {
     "ok": true,
-    "updated": "2026-12-29T14:56:34.333Z",
+    "updated": "2026-12-30T14:12:31.786Z",
     "count": 70,
     "note": ""
   }
